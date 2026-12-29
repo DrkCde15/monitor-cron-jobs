@@ -84,7 +84,7 @@ docker run -p 3000:3000 -e PORT=3000 monitor-cron-jobs
 
 ### Próximos passos (roadmap)
 
-- [ ] Persistência em banco (SQLite / PostgreSQL / Firestore)
+- [x] Persistência em banco (SQLite / PostgreSQL / Firestore) — SQLite implementado
 - [ ] Scheduler interno para detecção automática de jobs faltando
 - [ ] Notificações por e-mail (Nodemailer + SendGrid/Mailgun)
 - [ ] Notificações por webhook (POST para URL do cliente)
