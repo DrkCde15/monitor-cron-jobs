@@ -12,7 +12,7 @@ app.get('/healthz', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Monitor de cron jobs rodando na porta ${PORT}`);
+  console.log(`Monitor de cron jobs rodando em: http://localhost:${PORT}`);
 });
 
 module.exports = app;

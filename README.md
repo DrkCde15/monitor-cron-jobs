@@ -20,8 +20,8 @@ API REST simples para registrar jobs cron, receber pings e alertar quando um job
 .
 ├── index.js          # Entry point do servidor Express
 ├── routes.js         # Rotas da API (jobs e ping)
-├── job-store.js      # Armazenamento em memória (MVP)
-├── Dockerfile        # Imagem Docker (Node 18 Alpine)
+├── job-store.js      # Persistência em SQLite (arquivo `jobs.db`)
+├── Dockerfile        # Imagem Docker (Node 18 Alpine + build tools)
 ├── package.json      # Dependências e scripts
 └── README.md         # Este arquivo
 ```
@@ -76,6 +76,11 @@ docker build -t monitor-cron-jobs .
 # Run
 docker run -p 3000:3000 -e PORT=3000 monitor-cron-jobs
 ```
+
+> **Nota:** o banco SQLite é armazenado em `jobs.db` dentro do container. Para persistir dados entre reinicializações, monte um volume:
+> ```bash
+> docker run -p 3000:3000 -v $(pwd)/jobs.db:/app/jobs.db monitor-cron-jobs
+> ```
 
 ### Próximos passos (roadmap)
 
