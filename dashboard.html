@@ -5,17 +5,76 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Monitor de Cron Jobs — Dashboard</title>
   <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #111827;
+      --muted: #5b6472;
+      --line: #d9e1ea;
+      --line-strong: #b8c4d4;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-dark: #991b1b;
+      --red-bg: #fee2e2;
+      --amber: #92400e;
+      --amber-bg: #fef3c7;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f7; color: #1d1d1f; padding: 24px; }
-    .container { max-inline-size: 1100px; margin-inline: auto; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-block-end: 24px; }
-    h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
-    .badge { font-size: 12px; padding: 4px 10px; border-radius: 12px; background: #e5e5ea; color: #666; font-weight: 500; }
-    .badge.ok { background: #d4fcd4; color: #1b5e20; }
-    .badge.failing { background: #ffcdd2; color: #b71c1c; }
-    .badge.waiting { background: #fff3cd; color: #856404; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(37, 99, 235, 0.16), transparent 60%),
+        radial-gradient(700px 360px at 90% -5%, rgba(21, 128, 61, 0.12), transparent 55%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: clamp(16px, 3vw, 32px);
+    }
+    .container { max-inline-size: 1180px; margin-inline: auto; }
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-block-end: 20px;
+    }
+    .title-block { display: grid; gap: 6px; max-inline-size: 640px; }
+    h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 750; letter-spacing: -0.035em; line-height: 1.1; }
+    .subtitle { color: var(--muted); font-size: 15px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge { font-size: 12px; padding: 6px 11px; border-radius: 999px; background: #e5e7eb; color: #374151; font-weight: 700; }
+    .badge.ok { background: var(--green-bg); color: var(--green); }
+    .badge.failing { background: var(--red-bg); color: var(--red); }
+    .badge.waiting { background: var(--amber-bg); color: var(--amber); }
     main { display: grid; gap: 16px; }
-    .count { color: #666; font-size: 14px; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      list-style: none;
+    }
+    .summary-card {
+      background: rgba(255,255,255,0.88);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+    .summary-card strong { display: block; font-size: 28px; line-height: 1; letter-spacing: -0.03em; margin-block-start: 6px; }
+    .summary-label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 650; }
+    .summary-dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: currentColor; }
+    .summary-card.ok .summary-label { color: var(--green); }
+    .summary-card.failing .summary-label { color: var(--red); }
+    .summary-card.waiting .summary-label { color: var(--amber); }
+    .count { color: var(--muted); font-size: 14px; }
     .jobs-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .jobs-heading h2 { font-size: 18px; }
     .jobs-grid {
@@ -28,50 +87,60 @@
       display: flex;
       flex-direction: column;
       min-inline-size: 0;
-      background: #fff;
-      border: 1px solid #e5e5e5;
-      border-inline-start: 6px solid #9ca3af;
-      border-radius: 16px;
+      block-size: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-block-start: 5px solid #9ca3af;
+      border-radius: var(--radius);
       padding: 20px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      box-shadow: var(--shadow);
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
     }
-    .job-card[data-status="ok"] { border-inline-start-color: #22c55e; }
-    .job-card[data-status="failing"] { border-inline-start-color: #ef4444; }
-    .job-card[data-status="waiting"] { border-inline-start-color: #f59e0b; }
+    .job-card:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(15, 23, 42, 0.11); }
+    .job-card[data-status="ok"] { border-block-start-color: #22c55e; }
+    .job-card[data-status="failing"] { border-block-start-color: #ef4444; }
+    .job-card[data-status="waiting"] { border-block-start-color: #f59e0b; }
     .job-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-block-end: 16px; }
-    .job-card h3 { font-size: 20px; overflow-wrap: anywhere; }
-    .job-title-meta { color: #666; font-size: 12px; margin-block-start: 4px; }
-    .job-details { display: grid; gap: 12px; margin-block-end: 20px; }
-    .job-details div { display: grid; gap: 3px; }
-    .job-details dt { color: #666; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
-    .job-details dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
-    .job-card footer { margin-block-start: auto; border-top: 1px solid #f0f0f0; padding-block-start: 16px; }
-    .status { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 999px; }
-    .status.ok { background: #dcfce7; color: #166534; }
-    .status.failing { background: #fee2e2; color: #991b1b; }
-    .status.waiting { background: #fef3c7; color: #92400e; }
+    .job-card h3 { font-size: 20px; line-height: 1.2; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+    .job-title-meta { color: var(--muted); font-size: 12px; margin-block-start: 5px; }
+    .job-details { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-block-end: 20px; }
+    .job-details div { display: grid; gap: 3px; min-inline-size: 0; }
+    .job-details dt { color: var(--muted); font-size: 12px; font-weight: 650; }
+    .job-details dd { margin: 0; font-size: 14px; font-weight: 560; overflow-wrap: anywhere; }
+    .job-card footer { margin-block-start: auto; border-top: 1px solid #edf1f6; padding-block-start: 16px; }
+    .status { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; font-weight: 750; padding: 7px 11px; border-radius: 999px; }
+    .status.ok { background: var(--green-bg); color: var(--green); }
+    .status.failing { background: var(--red-bg); color: var(--red); }
+    .status.waiting { background: var(--amber-bg); color: var(--amber); }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; background: currentColor; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #666; overflow-wrap: anywhere; }
-    .empty { text-align: center; padding: 40px; color: #666; background: #fff; border: 1px dashed #d1d5db; border-radius: 16px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+    .empty { text-align: center; padding: 42px 24px; color: var(--muted); background: rgba(255,255,255,0.82); border: 1px dashed var(--line-strong); border-radius: var(--radius); }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     button { min-block-size: 44px; min-inline-size: 44px; font: inherit; }
-    :where(button):focus-visible { outline: 3px solid #ff0055; outline-offset: 2px; }
-    .refresh-btn, .action-btn { border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 500; cursor: pointer; }
-    .create-btn { background: #111827; color: #fff; }
+    :where(button, input, select):focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .refresh-btn, .action-btn { border: 1px solid transparent; border-radius: 10px; padding: 9px 14px; font-weight: 650; cursor: pointer; transition: background 160ms ease, transform 160ms ease; }
+    .refresh-btn:active:not(:disabled), .action-btn:active:not(:disabled) { transform: translateY(1px); }
+    .create-btn { background: var(--ink); color: #fff; box-shadow: 0 8px 20px rgba(17, 24, 39, 0.18); }
     .create-btn:hover:not(:disabled) { background: #000; }
-    .refresh-btn { background: #0071e3; color: #fff; }
-    .refresh-btn:hover { background: #005bb5; }
+    .refresh-btn { background: var(--blue); color: #fff; }
+    .refresh-btn:hover:not(:disabled) { background: var(--blue-dark); }
     .refresh-btn:disabled, .action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .action-btn { background: #eef4ff; color: #0645ad; }
+    .action-btn { background: #e8eefc; color: #1e40af; border-color: #c7d7f8; }
     .action-btn:hover:not(:disabled) { background: #dbeafe; }
-    .action-btn.reactivate { background: #dcfce7; color: #166534; }
+    .action-btn.reactivate { background: var(--green-bg); color: var(--green); border-color: #86efac; }
     .action-btn.reactivate:hover:not(:disabled) { background: #bbf7d0; }
-    .action-btn.danger { background: #fee2e2; color: #991b1b; }
-    .action-btn.danger:hover:not(:disabled) { background: #fecaca; }
-    .updated { font-size: 12px; color: #666; margin-block-start: 8px; }
-    .feedback { min-block-size: 24px; margin-block-start: 12px; font-size: 14px; font-weight: 500; }
-    .feedback.error { color: #b91c1c; }
-    .feedback.success { color: #166534; }
+    .action-btn.danger { background: #fff1f2; color: var(--red-dark); border-color: #fecdd3; }
+    .action-btn.danger:hover:not(:disabled) { background: var(--red-bg); }
+    .updated { font-size: 12px; color: var(--muted); }
+    .feedback { min-block-size: 28px; border-radius: 12px; padding: 4px 2px; font-size: 14px; font-weight: 650; }
+    .feedback.error { color: var(--red); }
+    .feedback.success { color: var(--green); background: rgba(220, 252, 231, 0.55); padding-inline: 12px; }
+    .status-footer { display: grid; gap: 4px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+      .job-card:hover { transform: none; }
+    }
+    @media (hover: none) { .job-card:hover { transform: none; } }
 
     dialog {
       inline-size: min(720px, calc(100vw - 32px));
@@ -147,16 +216,38 @@
 </head>
 <body>
   <div class="container">
-    <header>
-      <h1>Monitor de Cron Jobs</h1>
-      <div class="actions">
+    <header class="page-header">
+      <div class="title-block">
+        <h1>Monitor de Cron Jobs</h1>
+        <p class="subtitle">Receba um alerta quando um job programado parar de enviar ping.</p>
+      </div>
+      <div class="actions header-actions">
         <span id="badge" class="badge waiting">Carregando...</span>
-        <button class="create-btn refresh-btn" id="newJobButton" type="button">Novo cron job</button>
+        <button class="create-btn refresh-btn" id="newJobButton" type="button">+ Novo cron job</button>
         <button class="refresh-btn" id="refreshButton" type="button">Atualizar</button>
       </div>
     </header>
 
     <main>
+      <ul class="summary-grid" aria-label="Resumo dos jobs">
+        <li class="summary-card">
+          <span class="summary-label">Total</span>
+          <strong id="summaryTotal">—</strong>
+        </li>
+        <li class="summary-card ok">
+          <span class="summary-label"><span class="summary-dot" aria-hidden="true"></span>OK</span>
+          <strong id="summaryOk">—</strong>
+        </li>
+        <li class="summary-card failing">
+          <span class="summary-label"><span class="summary-dot" aria-hidden="true"></span>Falhando</span>
+          <strong id="summaryFailing">—</strong>
+        </li>
+        <li class="summary-card waiting">
+          <span class="summary-label"><span class="summary-dot" aria-hidden="true"></span>Aguardando</span>
+          <strong id="summaryWaiting">—</strong>
+        </li>
+      </ul>
+
       <div class="jobs-heading">
         <h2 id="jobs-caption">Jobs monitorados</h2>
         <p class="count" id="jobsCount">Carregando…</p>
@@ -165,8 +256,10 @@
       <p class="empty" id="jobsEmpty">Carregando jobs…</p>
       <ul class="jobs-grid" id="jobsGrid" aria-labelledby="jobs-caption" hidden></ul>
 
-      <p class="feedback" id="feedback" aria-live="polite" aria-atomic="true"></p>
-      <p class="updated" id="updated">Atualizado em —</p>
+      <div class="status-footer">
+        <p class="feedback" id="feedback" aria-live="polite" aria-atomic="true"></p>
+        <p class="updated" id="updated">Atualizado em —</p>
+      </div>
     </main>
   </div>
 
@@ -300,6 +393,10 @@
     const jobsGrid = document.getElementById('jobsGrid');
     const jobsEmpty = document.getElementById('jobsEmpty');
     const jobsCount = document.getElementById('jobsCount');
+    const summaryTotal = document.getElementById('summaryTotal');
+    const summaryOk = document.getElementById('summaryOk');
+    const summaryFailing = document.getElementById('summaryFailing');
+    const summaryWaiting = document.getElementById('summaryWaiting');
     const badge = document.getElementById('badge');
     const updated = document.getElementById('updated');
     const feedback = document.getElementById('feedback');
@@ -472,14 +569,23 @@
       return button;
     }
 
+    function renderSummary(jobs) {
+      const list = Array.isArray(jobs) ? jobs : [];
+      summaryTotal.textContent = String(list.length);
+      summaryOk.textContent = String(list.filter((job) => job.status === 'ok').length);
+      summaryFailing.textContent = String(list.filter((job) => job.status === 'failing').length);
+      summaryWaiting.textContent = String(list.filter((job) => job.status === 'waiting').length);
+    }
+
     function renderJobs(jobs) {
       currentJobs = jobs;
       jobsGrid.replaceChildren();
+      renderSummary(jobs);
 
       if (!jobs || jobs.length === 0) {
         jobsGrid.hidden = true;
         jobsEmpty.hidden = false;
-        jobsEmpty.textContent = 'Nenhum job cadastrado.';
+        jobsEmpty.innerHTML = '<strong>Nenhum cron job ainda.</strong><br>Clique em “Novo cron job” para monitorar o primeiro job programado.';
         jobsCount.textContent = '0 jobs';
         badge.textContent = '0 jobs';
         badge.className = 'badge waiting';
@@ -601,8 +707,12 @@
         jobsGrid.replaceChildren();
         jobsGrid.hidden = true;
         jobsEmpty.hidden = false;
-        jobsEmpty.textContent = 'Erro ao carregar jobs.';
+        jobsEmpty.textContent = 'Erro ao carregar jobs. Clique em Atualizar para tentar novamente.';
         jobsCount.textContent = 'Erro ao carregar';
+        summaryTotal.textContent = '—';
+        summaryOk.textContent = '—';
+        summaryFailing.textContent = '—';
+        summaryWaiting.textContent = '—';
         setFeedback(err.message, 'error');
         console.error(err);
       } finally {
