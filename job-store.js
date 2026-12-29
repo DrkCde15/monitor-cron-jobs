@@ -2,37 +2,8 @@ const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 
-// Banco SQLite em arquivo local (jobs.db na raiz do projeto)
-const db = new sqlite3.Database(path.join(__dirname, 'jobs.db'));
-
-// Cria as tabelas se não existirem
-db.serialize(() => {
-  db.run(`PRAGMA foreign_keys = ON`);
-  db.run(`
-    CREATE TABLE IF NOT EXISTS jobs (
-      id TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      interval_minutes INTEGER NOT NULL DEFAULT 60,
-      notification_email TEXT,
-      status TEXT NOT NULL DEFAULT 'waiting',
-      last_ping TEXT,
-      created_at TEXT NOT NULL
-    )
-  `);
-  db.run(`
-    CREATE TABLE IF NOT EXISTS job_logs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
-      event TEXT NOT NULL,
-      message TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    )
-  `);
-  db.run(
-    `CREATE INDEX IF NOT EXISTS idx_job_logs_job_created
-     ON job_logs (job_id, created_at DESC)`
-  );
-});
+// Banco SQLite em arquivo local; JOB_DB_PATH permite definir um volume dedicado.
+const db = new sqlite3.Database(process.env.JOB_DB_PATH || path.join(__dirname, 'jobs.db'));
 
 // Helpers para tornar callbacks em Promises
 const run = (sql, params = []) =>
@@ -58,6 +29,65 @@ const all = (sql, params = []) =>
       else resolve(rows);
     });
   });
+
+const ready = (async () => {
+  await run('PRAGMA foreign_keys = ON');
+  await run(`
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+      password_hash TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    )
+  `);
+  await run(`
+    CREATE TABLE IF NOT EXISTS jobs (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      interval_minutes INTEGER NOT NULL DEFAULT 60,
+      notification_email TEXT,
+      status TEXT NOT NULL DEFAULT 'waiting',
+      last_ping TEXT,
+      created_at TEXT NOT NULL
+    )
+  `);
+
+  const columns = await all('PRAGMA table_info(jobs)');
+  const existing = new Set(columns.map((column) => column.name));
+  const migrations = [
+    ['description', 'ALTER TABLE jobs ADD COLUMN description TEXT'],
+    ['grace_minutes', 'ALTER TABLE jobs ADD COLUMN grace_minutes INTEGER NOT NULL DEFAULT 0'],
+    ['notification_webhook', 'ALTER TABLE jobs ADD COLUMN notification_webhook TEXT'],
+    ['owner_id', 'ALTER TABLE jobs ADD COLUMN owner_id TEXT REFERENCES users(id)'],
+  ].filter(([column]) => !existing.has(column));
+  for (const [, sql] of migrations) await run(sql);
+
+  await run(`
+    CREATE TABLE IF NOT EXISTS sessions (
+      token_hash TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      csrf_token TEXT NOT NULL,
+      expires_at TEXT NOT NULL
+    )
+  `);
+  await run(`
+    CREATE TABLE IF NOT EXISTS job_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+      event TEXT NOT NULL,
+      message TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    )
+  `);
+  await run(
+    `CREATE INDEX IF NOT EXISTS idx_job_logs_job_created
+     ON job_logs (job_id, created_at DESC)`
+  );
+  await run(
+    `CREATE INDEX IF NOT EXISTS idx_jobs_owner_created
+     ON jobs (owner_id, created_at DESC)`
+  );
+})();
 
 const withTransaction = (fn) =>
   new Promise((resolve, reject) => {
@@ -105,28 +135,45 @@ function toJob(row) {
     name: row.name,
     status: row.status,
     intervalMinutes: row.interval_minutes,
+    graceMinutes: row.grace_minutes || 0,
     lastPing: row.last_ping,
     createdAt: row.created_at,
     notificationEmail: row.notification_email,
+    notificationWebhook: row.notification_webhook,
+    description: row.description,
   };
 }
 
-async function list() {
+async function list(ownerId) {
+  const rows = await all(
+    'SELECT * FROM jobs WHERE owner_id = ? ORDER BY created_at DESC',
+    [ownerId]
+  );
+  return rows.map(toJob);
+}
+
+async function listAll() {
   const rows = await all('SELECT * FROM jobs ORDER BY created_at DESC');
   return rows.map(toJob);
 }
 
-async function getJob(id) {
-  const row = await get('SELECT * FROM jobs WHERE id = ?', [id]);
+async function getJob(id, ownerId) {
+  const row = ownerId
+    ? await get('SELECT * FROM jobs WHERE id = ? AND owner_id = ?', [id, ownerId])
+    : await get('SELECT * FROM jobs WHERE id = ?', [id]);
   return toJob(row);
 }
 
 async function create(data) {
+  const ownerId = data.ownerId;
   const job = {
     id: uuidv4(),
     name: data.name,
     intervalMinutes: data.intervalMinutes || 60,
+    graceMinutes: data.graceMinutes || 0,
+    description: data.description || null,
     notificationEmail: data.notificationEmail || null,
+    notificationWebhook: data.notificationWebhook || null,
     status: 'waiting',
     lastPing: null,
     createdAt: new Date().toISOString(),
@@ -134,9 +181,13 @@ async function create(data) {
 
   await withTransaction(async () => {
     await run(
-      `INSERT INTO jobs (id, name, interval_minutes, notification_email, status, last_ping, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [job.id, job.name, job.intervalMinutes, job.notificationEmail, job.status, job.lastPing, job.createdAt]
+      `INSERT INTO jobs
+       (id, owner_id, name, description, interval_minutes, grace_minutes, notification_email, notification_webhook, status, last_ping, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        job.id, ownerId, job.name, job.description, job.intervalMinutes, job.graceMinutes,
+        job.notificationEmail, job.notificationWebhook, job.status, job.lastPing, job.createdAt,
+      ]
     );
     await insertLog({
       jobId: job.id,
@@ -195,8 +246,8 @@ async function ping(id) {
   return { ...job, status: 'ok', lastPing: now };
 }
 
-async function listLogs(id, limit = 100) {
-  const job = await getJob(id);
+async function listLogs(id, limit = 100, ownerId) {
+  const job = await getJob(id, ownerId);
   if (!job) return null;
 
   const safeLimit = Math.min(500, Math.max(1, Number.parseInt(limit, 10) || 100));
@@ -211,8 +262,8 @@ async function listLogs(id, limit = 100) {
   return rows.map(toLog);
 }
 
-async function reactivate(id) {
-  const current = await getJob(id);
+async function reactivate(id, ownerId) {
+  const current = await getJob(id, ownerId);
   if (!current) return null;
   if (current.status === 'ok') {
     return { job: current, reactivated: false };
@@ -232,11 +283,11 @@ async function reactivate(id) {
     });
   });
 
-  return { job: await getJob(id), reactivated: true };
+  return { job: await getJob(id, ownerId), reactivated: true };
 }
 
-async function remove(id) {
-  const current = await getJob(id);
+async function remove(id, ownerId) {
+  const current = await getJob(id, ownerId);
   if (!current) return false;
 
   await withTransaction(async () => {
@@ -247,8 +298,8 @@ async function remove(id) {
   return true;
 }
 
-async function clearLogs(id) {
-  const current = await getJob(id);
+async function clearLogs(id, ownerId) {
+  const current = await getJob(id, ownerId);
   if (!current) return null;
 
   let deleted = 0;
@@ -265,14 +316,64 @@ async function clearLogs(id) {
   return { job: current, deleted };
 }
 
+async function createUser({ email, passwordHash }) {
+  const user = { id: uuidv4(), email, passwordHash, createdAt: new Date().toISOString() };
+  await run(
+    'INSERT INTO users (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)',
+    [user.id, user.email, user.passwordHash, user.createdAt]
+  );
+  return user;
+}
+
+async function getUserByEmail(email) {
+  return get(
+    'SELECT id, email, password_hash AS passwordHash, created_at AS createdAt FROM users WHERE email = ? COLLATE NOCASE',
+    [email]
+  );
+}
+
+async function adoptUnownedJobs(ownerId) {
+  await run('UPDATE jobs SET owner_id = ? WHERE owner_id IS NULL', [ownerId]);
+}
+
+async function createSession({ tokenHash, userId, csrfToken, expiresAt }) {
+  await run('DELETE FROM sessions WHERE expires_at <= ?', [new Date().toISOString()]);
+  await run(
+    'INSERT INTO sessions (token_hash, user_id, csrf_token, expires_at) VALUES (?, ?, ?, ?)',
+    [tokenHash, userId, csrfToken, expiresAt]
+  );
+}
+
+async function getSession(tokenHash) {
+  return get(
+    `SELECT sessions.user_id AS userId, sessions.csrf_token AS csrfToken,
+            users.email, sessions.expires_at AS expiresAt
+     FROM sessions
+     JOIN users ON users.id = sessions.user_id
+     WHERE sessions.token_hash = ? AND sessions.expires_at > ?`,
+    [tokenHash, new Date().toISOString()]
+  );
+}
+
+async function deleteSession(tokenHash) {
+  await run('DELETE FROM sessions WHERE token_hash = ?', [tokenHash]);
+}
+
+async function logNotificationFailure(id, channel, message) {
+  await insertLog({
+    jobId: id,
+    event: 'notification_failed',
+    message: `Falha na notificação por ${channel}: ${message}`,
+  });
+}
+
 // Fecha o banco ao encerrar o processo
 process.on('exit', () => db.close());
-
-const ready = Promise.resolve();
 
 module.exports = {
   ready,
   list,
+  listAll,
   get: getJob,
   create,
   ping,
@@ -281,4 +382,11 @@ module.exports = {
   reactivate,
   remove,
   clearLogs,
+  logNotificationFailure,
+  createUser,
+  getUserByEmail,
+  adoptUnownedJobs,
+  createSession,
+  getSession,
+  deleteSession,
 };

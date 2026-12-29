@@ -1,12 +1,13 @@
 const express = require('express');
 const jobStore = require('./job-store');
+const { isValidWebhookUrl } = require('./notifications');
 
 const router = express.Router();
 
 // GET /api/jobs - lista todos os jobs
 router.get('/jobs', async (req, res) => {
   try {
-    const jobs = await jobStore.list();
+    const jobs = await jobStore.list(req.user.id);
     res.json(jobs);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -16,7 +17,7 @@ router.get('/jobs', async (req, res) => {
 // GET /api/jobs/:id - detalhes de um job
 router.get('/jobs/:id', async (req, res) => {
   try {
-    const job = await jobStore.get(req.params.id);
+    const job = await jobStore.get(req.params.id, req.user.id);
     if (!job) {
       return res.status(404).json({ error: 'Job não encontrado' });
     }
@@ -36,6 +37,12 @@ router.post('/jobs', async (req, res) => {
       typeof body.notificationEmail === 'string' && body.notificationEmail.trim()
         ? body.notificationEmail.trim()
         : null;
+    const notificationWebhook =
+      typeof body.notificationWebhook === 'string' && body.notificationWebhook.trim()
+        ? body.notificationWebhook.trim()
+        : null;
+    const description = typeof body.description === 'string' ? body.description.trim() : '';
+    const graceMinutes = body.graceMinutes === undefined ? 0 : Number(body.graceMinutes);
 
     if (!name) {
       return res.status(400).json({ error: 'Campo "name" é obrigatório' });
@@ -43,9 +50,22 @@ router.post('/jobs', async (req, res) => {
     if (name.length > 100) {
       return res.status(400).json({ error: 'Campo "name" deve ter no máximo 100 caracteres' });
     }
+    if (description.length > 280) {
+      return res.status(400).json({ error: 'Campo "description" deve ter no máximo 280 caracteres' });
+    }
     if (!Number.isInteger(intervalMinutes) || intervalMinutes < 1 || intervalMinutes > 10080) {
       return res.status(400).json({
         error: 'Campo "intervalMinutes" deve ser um número inteiro entre 1 e 10080',
+      });
+    }
+    if (
+      !Number.isInteger(graceMinutes) ||
+      graceMinutes < 0 ||
+      graceMinutes > 10080 ||
+      intervalMinutes + graceMinutes > 10080
+    ) {
+      return res.status(400).json({
+        error: 'Campo "graceMinutes" deve ser um inteiro a partir de 0 e intervalo + tolerância não pode passar de 10080 minutos',
       });
     }
     if (
@@ -55,11 +75,23 @@ router.post('/jobs', async (req, res) => {
     ) {
       return res.status(400).json({ error: 'Campo "notificationEmail" deve ser um e-mail válido' });
     }
+    if (
+      notificationWebhook &&
+      (notificationWebhook.length > 2048 || !isValidWebhookUrl(notificationWebhook))
+    ) {
+      return res.status(400).json({
+        error: 'Campo "notificationWebhook" deve ser uma URL HTTP ou HTTPS válida, sem usuário ou senha',
+      });
+    }
 
     const job = await jobStore.create({
       name,
+      ownerId: req.user.id,
+      description: description || null,
       intervalMinutes,
+      graceMinutes,
       notificationEmail,
+      notificationWebhook,
       status: 'waiting',
       createdAt: new Date().toISOString(),
     });
@@ -70,23 +102,10 @@ router.post('/jobs', async (req, res) => {
   }
 });
 
-// POST /api/ping/:id - ping de um job (chamado pelo cron)
-router.post('/ping/:id', async (req, res) => {
-  try {
-    const job = await jobStore.ping(req.params.id);
-    if (!job) {
-      return res.status(404).json({ error: 'Job não encontrado' });
-    }
-    res.json({ ok: true, message: 'Ping registrado', job });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
 // GET /api/jobs/:id/logs - histórico de eventos do job
 router.get('/jobs/:id/logs', async (req, res) => {
   try {
-    const logs = await jobStore.listLogs(req.params.id, req.query.limit);
+    const logs = await jobStore.listLogs(req.params.id, req.query.limit, req.user.id);
     if (!logs) {
       return res.status(404).json({ error: 'Job não encontrado' });
     }
@@ -99,7 +118,7 @@ router.get('/jobs/:id/logs', async (req, res) => {
 // POST /api/jobs/:id/reactivate - reativa um job falho/aguardando
 router.post('/jobs/:id/reactivate', async (req, res) => {
   try {
-    const result = await jobStore.reactivate(req.params.id);
+    const result = await jobStore.reactivate(req.params.id, req.user.id);
     if (!result) {
       return res.status(404).json({ error: 'Job não encontrado' });
     }
@@ -119,7 +138,7 @@ router.post('/jobs/:id/reactivate', async (req, res) => {
 // DELETE /api/jobs/:id/logs - apaga os logs do job (mantém o job)
 router.delete('/jobs/:id/logs', async (req, res) => {
   try {
-    const result = await jobStore.clearLogs(req.params.id);
+    const result = await jobStore.clearLogs(req.params.id, req.user.id);
     if (!result) {
       return res.status(404).json({ error: 'Job não encontrado' });
     }
@@ -137,7 +156,7 @@ router.delete('/jobs/:id/logs', async (req, res) => {
 // DELETE /api/jobs/:id - apaga o job e todos os seus logs
 router.delete('/jobs/:id', async (req, res) => {
   try {
-    const deleted = await jobStore.remove(req.params.id);
+    const deleted = await jobStore.remove(req.params.id, req.user.id);
     if (!deleted) {
       return res.status(404).json({ error: 'Job não encontrado' });
     }

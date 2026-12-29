@@ -19,10 +19,14 @@ API REST simples para registrar jobs cron, receber pings e alertar quando um job
 ```
 .
 ├── index.js          # Entry point do servidor Express
-├── routes.js         # Rotas da API (jobs e ping)
+├── auth.js           # Senhas, sessões e proteção CSRF
+├── auth-routes.js    # Cadastro, login e logout
+├── routes.js         # Rotas autenticadas de jobs
+├── ping-routes.js    # Endpoint público de ping com UUID secreto
+├── notifications.js  # Entrega de alertas por SMTP e webhook
 ├── job-store.js      # Persistência em SQLite (arquivo `jobs.db`)
 ├── scheduler.js      # Verificação periódica de jobs sem ping
-├── dashboard.html    # Dashboard HTML simples para visualizar status
+├── dashboard.html    # Dashboard para visualizar e gerenciar jobs
 ├── Dockerfile        # Imagem Docker (Node 18 Alpine + build tools)
 ├── package.json      # Dependências e scripts
 └── README.md         # Este arquivo
@@ -43,52 +47,93 @@ npm start
 
 O servidor sobe na porta `3000` (ou `PORT` definida por variável de ambiente).
 
+### Contas e acesso
+
+O dashboard oferece cadastro aberto por e-mail e senha (mínimo de 12 caracteres). Cada conta acessa apenas os próprios jobs. As senhas são armazenadas com scrypt e a sessão usa um cookie HttpOnly com validade de sete dias. Em produção, publique o serviço por HTTPS para que o cookie seja seguro. Não há confirmação de e-mail nem recuperação de senha nesta versão.
+
+O primeiro cadastro após a atualização recebe os jobs antigos que ainda não pertencem a uma conta. Os pings dos cron jobs não exigem sessão: o UUID do job é a credencial secreta do ping, por isso mantenha o comando gerado privado.
+
+Endpoints de conta: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` e `POST /api/auth/logout`. A API de gerenciamento de jobs exige uma sessão autenticada.
+
+### Notificações
+
+Os alertas são enviados uma vez quando o scheduler muda o status de um job para `failing`. Configure SMTP para e-mail; SendGrid e Mailgun funcionam pelas credenciais SMTP deles. Use `SMTP_URL` **ou** `SMTP_HOST`, com `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `SMTP_FROM`. Exemplo com SMTP genérico:
+
+```bash
+SMTP_HOST="smtp.exemplo.com" \
+SMTP_PORT=587 \
+SMTP_USER="usuario" \
+SMTP_PASS="senha" \
+SMTP_FROM="Monitor de Cron Jobs <alertas@exemplo.com>" \
+npm start
+```
+
+Informe o destinatário de e-mail e, opcionalmente, uma URL de webhook ao criar o job no dashboard ou pela API. O webhook recebe um `POST` JSON com `event: "job.failing"` e os dados básicos do job. URLs locais e endereços IP privados são bloqueados na hora do envio. Falhas de entrega aparecem nos logs do job e no log do servidor.
+
 ### Endpoints
 
 | Método | Caminho | Descrição |
 |--------|---------|-----------|
 | `GET` | `/healthz` | Health check do serviço |
-| `GET` | `/api/jobs` | Lista todos os jobs cadastrados |
+| `POST` | `/api/auth/register` | Cria uma conta e inicia a sessão |
+| `POST` | `/api/auth/login` | Inicia uma sessão |
+| `GET` | `/api/auth/me` | Consulta a sessão atual |
+| `POST` | `/api/auth/logout` | Encerra a sessão |
+| `GET` | `/api/jobs` | Lista os jobs da conta autenticada |
 | `GET` | `/api/jobs/:id` | Detalhes de um job específico |
 | `POST` | `/api/jobs` | Cria um novo job |
 | `POST` | `/api/jobs/:id/reactivate` | Reativa um job e inicia uma nova janela de monitoramento |
 | `GET` | `/api/jobs/:id/logs` | Lista os logs/eventos do job |
 | `DELETE` | `/api/jobs/:id/logs` | Apaga os logs do job (mantém o job) |
 | `DELETE` | `/api/jobs/:id` | Apaga o job e todos os seus logs |
-| `POST` | `/api/ping/:id` | Registra ping de um job (chamado pelo cron) |
+| `POST` | `/api/ping/:id` | Registra ping usando o UUID secreto do job |
 
-### Criar um job
+### Usar a API de gerenciamento
 
 ```bash
-curl -X POST http://localhost:3000/api/jobs \
+curl -i -c cookies.txt -X POST http://localhost:3000/api/auth/login \
   -H "Content-Type: application/json" \
+  -d '{"email": "dev@empresa.com", "password": "sua-senha-de-12-caracteres"}'
+```
+
+Use o cookie recebido e o `csrfToken` do JSON de resposta nas operações que alteram dados:
+
+```bash
+curl -b cookies.txt -X POST http://localhost:3000/api/jobs \
+  -H "Content-Type: application/json" \
+  -H "X-CSRF-Token: SEU_CSRF_TOKEN" \
   -d '{"name": "backup-noturno", "intervalMinutes": 120, "notificationEmail": "dev@empresa.com"}'
 ```
 
-### Ping de um job
-
-O próprio job (via cron ou sistema externo) deve chamar:
+O próprio cron pode chamar o ping sem login, usando o UUID secreto fornecido ao criar o job:
 
 ```bash
-curl -X POST http://localhost:3000/api/ping/:id
+curl -X POST http://localhost:3000/api/ping/UUID_DO_JOB
 ```
 
 ### Dashboard
 
-Na raiz (`http://localhost:3000`) é possível **criar um novo cron job** pelo botão **Novo cron job** (nome, intervalo em minutos e e-mail opcional), além de **reativar** um job falho/aguardando, **ver os logs** de criação, ping, falha e reativação, **apagar os logs** de um job ou **excluir** o job (com confirmação de exclusão).
+Na raiz (`http://localhost:3000`) é possível **criar um novo cron job** pelo botão **Novo cron job** (nome, descrição opcional, intervalo com unidade minutos/horas/dias/semanas, tolerância opcional, e-mail e webhook opcionais), além de **reativar** um job falho/aguardando, **ver os logs** de criação, ping, falha e notificações, **apagar os logs** de um job ou **excluir** o job (com confirmação de exclusão). A tela inclui busca por nome/ID e filtro por status. Ao criar, o dashboard mostra o comando de ping.
 
 ```bash
+# Defina estes valores após autenticar pela API de gerenciamento
+COOKIE_JAR=cookies.txt
+CSRF_TOKEN=SEU_CSRF_TOKEN
+
 # Reativar um job manualmente
-curl -X POST http://localhost:3000/api/jobs/:id/reactivate
+curl -b "$COOKIE_JAR" -H "X-CSRF-Token: $CSRF_TOKEN" \
+  -X POST http://localhost:3000/api/jobs/:id/reactivate
 
 # Ver os logs
-curl http://localhost:3000/api/jobs/:id/logs
+curl -b "$COOKIE_JAR" http://localhost:3000/api/jobs/:id/logs
 
 # Apagar apenas os logs (mantém o job)
-curl -X DELETE http://localhost:3000/api/jobs/:id/logs
+curl -b "$COOKIE_JAR" -H "X-CSRF-Token: $CSRF_TOKEN" \
+  -X DELETE http://localhost:3000/api/jobs/:id/logs
 
 # Apagar o job e todos os seus logs
-curl -X DELETE http://localhost:3000/api/jobs/:id
+curl -b "$COOKIE_JAR" -H "X-CSRF-Token: $CSRF_TOKEN" \
+  -X DELETE http://localhost:3000/api/jobs/:id
 ```
 
 ### Docker
@@ -109,13 +154,13 @@ docker run -p 3000:3000 -e PORT=3000 monitor-cron-jobs
 ### Próximos passos (roadmap)
 
 - [x] Persistência em banco (SQLite / PostgreSQL / Firestore) — SQLite implementado
-- [x] Scheduler interno para detecção automática de jobs faltando (marca como `failing` após `interval_minutes` sem ping)
-- [ ] Notificações por e-mail (Nodemailer + SendGrid/Mailgun)
-- [ ] Notificações por webhook (POST para URL do cliente)
+- [x] Scheduler interno para detecção automática de jobs faltando (marca como `failing` após `interval_minutes + grace_minutes` sem ping)
+- [x] Notificações por e-mail (Nodemailer + SMTP, compatível com SendGrid/Mailgun)
+- [x] Notificações por webhook (POST JSON para URL pública do cliente)
+- [x] Contas individuais, sessões seguras e isolamento de jobs por usuário
 - [x] Dashboard HTML simples para visualização de status (acessível em `/`)
 - [x] Ações no dashboard: reativar job, ver logs, apagar logs e excluir job
 - [x] Cadastro de cron jobs pela interface (botão **Novo cron job**)
-- [ ] Autenticação básica / API keys
 - [ ] Plano de preços: Free (1 job) / Starter (US$5/mês) / Pro (ilimitado)
 
 ---

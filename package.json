@@ -5,15 +5,23 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "dev": "nodemon index.js",
+    "test": "node --test"
   },
-  "keywords": ["cron", "monitor", "jobs", "nodejs", "express"],
+  "keywords": [
+    "cron",
+    "monitor",
+    "jobs",
+    "nodejs",
+    "express"
+  ],
   "author": "Julio Cesar",
   "license": "MIT",
   "dependencies": {
+    "dotenv": "^18.0.10",
     "express": "^4.18.2",
-    "sqlite3": "^5.1.7",
     "nodemailer": "^6.9.8",
+    "sqlite3": "^5.1.7",
     "uuid": "^9.0.0"
   },
   "devDependencies": {

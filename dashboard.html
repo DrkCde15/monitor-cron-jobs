@@ -7,76 +7,88 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: #eef2f7;
+      --bg: #f3f5f7;
       --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --ink: #111827;
-      --muted: #5b6472;
-      --line: #d9e1ea;
-      --line-strong: #b8c4d4;
-      --blue: #2563eb;
-      --blue-dark: #1d4ed8;
-      --green: #15803d;
-      --green-bg: #dcfce7;
-      --red: #b91c1c;
-      --red-dark: #991b1b;
-      --red-bg: #fee2e2;
-      --amber: #92400e;
-      --amber-bg: #fef3c7;
-      --radius: 18px;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --surface-soft: #f8faf9;
+      --ink: #192522;
+      --muted: #64716d;
+      --line: #dce4e0;
+      --line-strong: #bdcbc5;
+      --blue: #176b53;
+      --blue-dark: #10513f;
+      --green: #176b53;
+      --green-bg: #e4f3ec;
+      --red: #a23838;
+      --red-dark: #852d2d;
+      --red-bg: #f9e9e7;
+      --amber: #885b1d;
+      --amber-bg: #f8f0df;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(18, 38, 31, 0.04), 0 10px 28px rgba(18, 38, 31, 0.035);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background:
-        radial-gradient(900px 420px at 15% -10%, rgba(37, 99, 235, 0.16), transparent 60%),
-        radial-gradient(700px 360px at 90% -5%, rgba(21, 128, 61, 0.12), transparent 55%),
-        var(--bg);
+      background: var(--bg);
       color: var(--ink);
       line-height: 1.5;
       padding: clamp(16px, 3vw, 32px);
     }
-    .container { max-inline-size: 1180px; margin-inline: auto; }
+    .container { max-inline-size: 1240px; margin-inline: auto; }
     .page-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 20px;
       flex-wrap: wrap;
-      margin-block-end: 20px;
+      margin-block-end: 28px;
+      padding-block: 4px 20px;
+      border-bottom: 1px solid var(--line);
     }
-    .title-block { display: grid; gap: 6px; max-inline-size: 640px; }
-    h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 750; letter-spacing: -0.035em; line-height: 1.1; }
+    .title-block { display: grid; gap: 7px; max-inline-size: 640px; }
+    h1 { font-size: clamp(26px, 3vw, 34px); font-weight: 720; letter-spacing: -0.04em; line-height: 1.1; }
     .subtitle { color: var(--muted); font-size: 15px; }
-    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .badge { font-size: 12px; padding: 6px 11px; border-radius: 999px; background: #e5e7eb; color: #374151; font-weight: 700; }
+    .header-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .badge { font-size: 12px; padding: 7px 11px; border-radius: 999px; background: #e8ecea; color: #43504b; font-weight: 650; }
     .badge.ok { background: var(--green-bg); color: var(--green); }
     .badge.failing { background: var(--red-bg); color: var(--red); }
     .badge.waiting { background: var(--amber-bg); color: var(--amber); }
-    main { display: grid; gap: 16px; }
+    main { display: grid; gap: 22px; }
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
+      gap: 14px;
       list-style: none;
     }
     .summary-card {
-      background: rgba(255,255,255,0.88);
+      background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
     }
-    .summary-card strong { display: block; font-size: 28px; line-height: 1; letter-spacing: -0.03em; margin-block-start: 6px; }
-    .summary-label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 650; }
+    .summary-card strong { display: block; font-size: 30px; line-height: 1; letter-spacing: -0.04em; margin-block-start: 12px; }
+    .summary-label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 600; }
     .summary-dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: currentColor; }
     .summary-card.ok .summary-label { color: var(--green); }
     .summary-card.failing .summary-label { color: var(--red); }
     .summary-card.waiting .summary-label { color: var(--amber); }
-    .count { color: var(--muted); font-size: 14px; }
+    .count { color: var(--muted); font-size: 13px; }
     .jobs-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-    .jobs-heading h2 { font-size: 18px; }
+    .jobs-heading h2 { font-size: 19px; letter-spacing: -0.025em; }
+    .jobs-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .jobs-toolbar input, .jobs-toolbar select {
+      min-block-size: 42px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      padding: 8px 12px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+    }
+    .jobs-toolbar input { inline-size: min(280px, 100%); }
+    .jobs-toolbar select { min-inline-size: 150px; }
     .jobs-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
@@ -90,13 +102,13 @@
       block-size: 100%;
       background: var(--surface);
       border: 1px solid var(--line);
-      border-block-start: 5px solid #9ca3af;
+      border-block-start: 3px solid #9ca3af;
       border-radius: var(--radius);
       padding: 20px;
       box-shadow: var(--shadow);
-      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
     }
-    .job-card:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(15, 23, 42, 0.11); }
+    .job-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(18, 38, 31, 0.09); }
     .job-card[data-status="ok"] { border-block-start-color: #22c55e; }
     .job-card[data-status="failing"] { border-block-start-color: #ef4444; }
     .job-card[data-status="waiting"] { border-block-start-color: #f59e0b; }
@@ -107,7 +119,7 @@
     .job-details div { display: grid; gap: 3px; min-inline-size: 0; }
     .job-details dt { color: var(--muted); font-size: 12px; font-weight: 650; }
     .job-details dd { margin: 0; font-size: 14px; font-weight: 560; overflow-wrap: anywhere; }
-    .job-card footer { margin-block-start: auto; border-top: 1px solid #edf1f6; padding-block-start: 16px; }
+    .job-card footer { margin-block-start: auto; border-top: 1px solid #edf1f2; padding-block-start: 16px; }
     .status { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; font-weight: 750; padding: 7px 11px; border-radius: 999px; }
     .status.ok { background: var(--green-bg); color: var(--green); }
     .status.failing { background: var(--red-bg); color: var(--red); }
@@ -118,15 +130,15 @@
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     button { min-block-size: 44px; min-inline-size: 44px; font: inherit; }
     :where(button, input, select):focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-    .refresh-btn, .action-btn { border: 1px solid transparent; border-radius: 10px; padding: 9px 14px; font-weight: 650; cursor: pointer; transition: background 160ms ease, transform 160ms ease; }
+    .refresh-btn, .action-btn { border: 1px solid transparent; border-radius: 9px; padding: 9px 14px; font-weight: 620; cursor: pointer; transition: background 160ms ease, transform 160ms ease; }
     .refresh-btn:active:not(:disabled), .action-btn:active:not(:disabled) { transform: translateY(1px); }
-    .create-btn { background: var(--ink); color: #fff; box-shadow: 0 8px 20px rgba(17, 24, 39, 0.18); }
-    .create-btn:hover:not(:disabled) { background: #000; }
+    .create-btn { background: var(--blue); color: #fff; }
+    .create-btn:hover:not(:disabled) { background: var(--blue-dark); }
     .refresh-btn { background: var(--blue); color: #fff; }
     .refresh-btn:hover:not(:disabled) { background: var(--blue-dark); }
     .refresh-btn:disabled, .action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .action-btn { background: #e8eefc; color: #1e40af; border-color: #c7d7f8; }
-    .action-btn:hover:not(:disabled) { background: #dbeafe; }
+    .action-btn { background: #edf2ef; color: #294a3e; border-color: #d8e2dc; }
+    .action-btn:hover:not(:disabled) { background: #e1ebe5; }
     .action-btn.reactivate { background: var(--green-bg); color: var(--green); border-color: #86efac; }
     .action-btn.reactivate:hover:not(:disabled) { background: #bbf7d0; }
     .action-btn.danger { background: #fff1f2; color: var(--red-dark); border-color: #fecdd3; }
@@ -134,7 +146,7 @@
     .updated { font-size: 12px; color: var(--muted); }
     .feedback { min-block-size: 28px; border-radius: 12px; padding: 4px 2px; font-size: 14px; font-weight: 650; }
     .feedback.error { color: var(--red); }
-    .feedback.success { color: var(--green); background: rgba(220, 252, 231, 0.55); padding-inline: 12px; }
+    .feedback.success { color: var(--green); background: rgba(228, 243, 236, 0.75); padding-inline: 12px; }
     .status-footer { display: grid; gap: 4px; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; }
@@ -161,9 +173,9 @@
     .dialog-body p { line-height: 1.5; margin-block-end: 16px; }
     .dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 16px 24px; border-top: 1px solid #e5e5e5; background: #fafafa; }
     .dialog-actions .danger { background: #dc2626; color: #fff; }
-    .job-form { display: grid; gap: 18px; }
-    .field { display: grid; gap: 6px; }
-    .field label, .field legend { font-weight: 600; }
+    .job-form { display: grid; gap: 16px; }
+    .field { display: grid; gap: 5px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    .field label, .field legend { font-weight: 650; padding: 0; }
     .duration-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; }
     .duration-row input, .duration-row select {
       inline-size: 100%;
@@ -179,7 +191,7 @@
     .duration-row input:focus-visible, .duration-row select:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
     .duration-row input:user-invalid { border-color: #b91c1c; }
     @media (max-width: 480px) { .duration-row { grid-template-columns: 1fr; } }
-    .field input {
+    .field input, .field textarea {
       inline-size: 100%;
       min-block-size: 48px;
       padding: 10px 12px;
@@ -190,11 +202,49 @@
       background: #fff;
       color: inherit;
     }
-    .field input:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
-    .field input:user-invalid { border-color: #b91c1c; }
-    .hint { color: #666; font-size: 13px; line-height: 1.45; }
-    .field-error { color: #b91c1c; font-size: 13px; font-weight: 600; min-block-size: 18px; }
-    .form-error { color: #b91c1c; font-weight: 600; min-block-size: 22px; }
+    .field textarea { min-block-size: 84px; resize: vertical; line-height: 1.45; }
+    .field input:focus-visible, .field textarea:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+    .field input:user-invalid, .field textarea:user-invalid { border-color: #b91c1c; }
+    .hint { color: #666; font-size: 13px; line-height: 1.4; margin: 0; }
+    .field-error { color: #b91c1c; font-size: 13px; font-weight: 600; margin: 0; }
+    .form-error { color: #b91c1c; font-weight: 600; margin: 0; }
+    .interval-preview {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: baseline;
+      background: #edf5f1;
+      border: 1px solid #d6e7de;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .interval-preview strong { color: #176b53; }
+    .created-help {
+      display: grid;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      margin-block-end: 16px;
+    }
+    .created-help code {
+      display: block;
+      overflow-x: auto;
+      white-space: nowrap;
+      background: #111827;
+      color: #f9fafb;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    .created-copy-row { display: flex; align-items: flex-start; gap: 8px; }
+    .created-copy-row code { flex: 1; min-inline-size: 0; }
+    .copy-status { min-block-size: 20px; color: var(--muted); font-size: 13px; }
+    .created-help p { margin: 0; }
     .log-list { list-style: none; display: grid; gap: 10px; }
     .log-item { border: 1px solid #e5e5e5; border-radius: 10px; padding: 12px; background: #fff; }
     .log-item strong { display: block; margin-block-end: 4px; }
@@ -208,8 +258,16 @@
       white-space: nowrap !important;
     }
 
+    .account-controls { display: flex; align-items: center; gap: 10px; }
+    .account-controls[hidden] { display: none; }
+    .account-email { max-inline-size: 240px; overflow: hidden; color: var(--muted); font-size: 13px; text-overflow: ellipsis; }
+
     @media (max-width: 560px) {
       body { padding: 16px; }
+      .page-header { align-items: stretch; }
+      .header-actions { justify-content: flex-start; }
+      .jobs-toolbar { inline-size: 100%; }
+      .jobs-toolbar input, .jobs-toolbar select { inline-size: 100%; }
       .job-card footer .actions > * { flex: 1 1 auto; }
     }
   </style>
@@ -223,6 +281,10 @@
       </div>
       <div class="actions header-actions">
         <span id="badge" class="badge waiting">Carregando...</span>
+        <div class="account-controls" id="accountControls" hidden>
+          <span class="account-email" id="accountEmail"></span>
+          <button class="action-btn" id="logoutButton" type="button">Sair</button>
+        </div>
         <button class="create-btn refresh-btn" id="newJobButton" type="button">+ Novo cron job</button>
         <button class="refresh-btn" id="refreshButton" type="button">Atualizar</button>
       </div>
@@ -250,7 +312,18 @@
 
       <div class="jobs-heading">
         <h2 id="jobs-caption">Jobs monitorados</h2>
-        <p class="count" id="jobsCount">Carregando…</p>
+        <div class="jobs-toolbar">
+          <label class="visually-hidden" for="jobSearch">Buscar jobs</label>
+          <input id="jobSearch" type="search" placeholder="Buscar jobs…" autocomplete="off">
+          <label class="visually-hidden" for="statusFilter">Filtrar por status</label>
+          <select id="statusFilter">
+            <option value="all">Todos os status</option>
+            <option value="ok">OK</option>
+            <option value="failing">Falhando</option>
+            <option value="waiting">Aguardando</option>
+          </select>
+          <p class="count" id="jobsCount">Carregando…</p>
+        </div>
       </div>
 
       <p class="empty" id="jobsEmpty">Carregando jobs…</p>
@@ -267,7 +340,7 @@
     <form id="createJobForm" method="post" action="/api/jobs" novalidate>
       <div class="dialog-body">
         <h2 id="createJobTitle">Novo cron job</h2>
-        <p>Defina um nome, o intervalo máximo entre pings e, opcionalmente, um e-mail para notificações futuras.</p>
+        <p>Preencha abaixo. O job só é considerado falhando se ficar sem ping por mais tempo que o intervalo escolhido.</p>
 
         <div class="job-form">
           <div class="field">
@@ -282,10 +355,25 @@
               autocomplete="off"
               autocapitalize="none"
               spellcheck="false"
+              placeholder="Ex.: backup-noturno"
               aria-describedby="jobNameHint jobNameError"
             >
-            <p class="hint" id="jobNameHint">Ex.: backup-noturno. Máximo de 100 caracteres.</p>
-            <p class="field-error" id="jobNameError" aria-live="polite"></p>
+            <p class="hint" id="jobNameHint">Use um nome curto e reconhecível. Máximo de 100 caracteres.</p>
+            <p class="field-error" id="jobNameError" aria-live="polite" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="jobDescription">Descrição (opcional)</label>
+            <textarea
+              id="jobDescription"
+              name="description"
+              maxlength="280"
+              rows="3"
+              placeholder="Ex.: Backup diário do banco para o armazenamento externo"
+              aria-describedby="jobDescriptionHint jobDescriptionError"
+            ></textarea>
+            <p class="hint" id="jobDescriptionHint">Para que serve este job? A descrição aparece no cartão e na confirmação. Máximo de 280 caracteres.</p>
+            <p class="field-error" id="jobDescriptionError" aria-live="polite" hidden></p>
           </div>
 
           <fieldset class="field">
@@ -302,7 +390,7 @@
                   value="1"
                   required
                   inputmode="numeric"
-                  aria-describedby="jobIntervalHint jobIntervalError"
+                  aria-describedby="jobIntervalHint jobIntervalPreview jobIntervalError"
                 >
               </div>
               <div class="duration-unit">
@@ -311,7 +399,7 @@
                   id="jobIntervalUnit"
                   name="intervalUnit"
                   required
-                  aria-describedby="jobIntervalHint jobIntervalError"
+                  aria-describedby="jobIntervalHint jobIntervalPreview jobIntervalError"
                 >
                   <option value="minutes" selected>minuto(s)</option>
                   <option value="hours">hora(s)</option>
@@ -320,8 +408,44 @@
                 </select>
               </div>
             </div>
-            <p class="hint" id="jobIntervalHint">Ex.: 2 horas, 1 dia ou 1 semana. Máximo equivalente: 1 semana (10080 minutos).</p>
-            <p class="field-error" id="jobIntervalError" aria-live="polite"></p>
+            <p class="hint" id="jobIntervalHint">Ex.: 2 horas, 1 dia ou 1 semana. Máximo equivalente: 1 semana (10080 minutos). Se o job rodar a cada 10 min, use no mínimo 15–20 min de tolerância.</p>
+            <p class="interval-preview" id="jobIntervalPreview" aria-live="polite">
+              <span>Equivale a</span>
+              <strong id="jobIntervalPreviewValue">1 minuto (1 min)</strong>
+            </p>
+            <p class="field-error" id="jobIntervalError" aria-live="polite" hidden></p>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Tolerância após o intervalo (minutos)</legend>
+            <div class="duration-row">
+              <div class="duration-value">
+                <label for="jobGraceValue" class="visually-hidden">Quantidade de tolerância</label>
+                <input
+                  id="jobGraceValue"
+                  name="graceValue"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value="0"
+                  inputmode="numeric"
+                  aria-describedby="jobGraceHint jobGraceError"
+                >
+              </div>
+              <div class="duration-unit">
+                <label for="jobGraceUnit" class="visually-hidden">Unidade da tolerância</label>
+                <select
+                  id="jobGraceUnit"
+                  name="graceUnit"
+                  aria-describedby="jobGraceHint jobGraceError"
+                >
+                  <option value="minutes" selected>minuto(s)</option>
+                  <option value="hours">hora(s)</option>
+                </select>
+              </div>
+            </div>
+            <p class="hint" id="jobGraceHint">Tempo extra antes de marcar como falhando. Padrão 0. Ex.: intervalo 10 min + tolerância 5 min = falha só após 15 min sem ping.</p>
+            <p class="field-error" id="jobGraceError" aria-live="polite" hidden></p>
           </fieldset>
 
           <div class="field">
@@ -336,13 +460,31 @@
               autocapitalize="none"
               spellcheck="false"
               enterkeyhint="done"
+              placeholder="voce@empresa.com"
               aria-describedby="jobEmailHint jobEmailError"
             >
-            <p class="hint" id="jobEmailHint">Será usado nas notificações futuras quando o job falhar.</p>
-            <p class="field-error" id="jobEmailError" aria-live="polite"></p>
+            <p class="hint" id="jobEmailHint">Requer SMTP_URL ou SMTP_HOST e SMTP_FROM configurados no servidor. SendGrid e Mailgun funcionam via SMTP.</p>
+            <p class="field-error" id="jobEmailError" aria-live="polite" hidden></p>
           </div>
 
-          <p class="form-error" id="createJobError" aria-live="assertive"></p>
+          <div class="field">
+            <label for="jobWebhook">URL de webhook (opcional)</label>
+            <input
+              id="jobWebhook"
+              name="notificationWebhook"
+              type="url"
+              maxlength="2048"
+              inputmode="url"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="https://seu-sistema.example/webhooks/cron"
+              aria-describedby="jobWebhookHint jobWebhookError"
+            >
+            <p class="hint" id="jobWebhookHint">Recebe um POST JSON quando o job mudar para falhando. Apenas destinos públicos HTTP/HTTPS são aceitos.</p>
+            <p class="field-error" id="jobWebhookError" aria-live="polite" hidden></p>
+          </div>
+
+          <p class="form-error" id="createJobError" aria-live="assertive" hidden></p>
         </div>
       </div>
 
@@ -351,6 +493,24 @@
         <button class="action-btn reactivate" id="submitCreateJobButton" type="submit">Criar cron job</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="createdJobDialog" aria-labelledby="createdJobTitle" aria-describedby="createdJobDescription">
+    <div class="dialog-body">
+      <h2 id="createdJobTitle">Cron job criado</h2>
+      <div class="created-help">
+        <p id="createdJobDescription">Job criado. Envie o primeiro ping para sair de “Aguardando”:</p>
+        <div class="created-copy-row">
+          <code id="createdJobPingCommand">curl -X POST http://localhost:3000/api/ping/SEU_ID</code>
+          <button class="action-btn" id="copyPingCommandButton" type="button">Copiar comando</button>
+        </div>
+        <p class="copy-status" id="copyPingCommandStatus" aria-live="polite"></p>
+        <p class="hint" id="createdJobMeta"></p>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button class="action-btn reactivate" id="closeCreatedJobButton" type="button" autofocus>Entendi</button>
+    </div>
   </dialog>
 
   <dialog id="logsDialog" aria-labelledby="logsTitle">
@@ -388,11 +548,38 @@
     </form>
   </dialog>
 
+  <dialog id="authDialog" aria-labelledby="authTitle" aria-describedby="authIntro">
+    <form id="authForm" novalidate>
+      <div class="dialog-body">
+        <h2 id="authTitle">Criar sua conta</h2>
+        <p id="authIntro">Crie uma conta para monitorar seus cron jobs.</p>
+        <div class="job-form">
+          <div class="field">
+            <label for="authEmail">E-mail</label>
+            <input id="authEmail" type="email" autocomplete="email" maxlength="254" required>
+          </div>
+          <div class="field">
+            <label for="authPassword">Senha</label>
+            <input id="authPassword" type="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+            <p class="hint" id="authPasswordHint">Use pelo menos 12 caracteres.</p>
+          </div>
+          <p class="form-error" id="authMessage" aria-live="assertive" hidden></p>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button class="action-btn" id="authModeButton" type="button">Já tem conta? Entrar</button>
+        <button class="create-btn refresh-btn" id="submitAuthButton" type="submit">Criar conta</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     const API = '/api/jobs';
     const jobsGrid = document.getElementById('jobsGrid');
     const jobsEmpty = document.getElementById('jobsEmpty');
     const jobsCount = document.getElementById('jobsCount');
+    const jobSearch = document.getElementById('jobSearch');
+    const statusFilter = document.getElementById('statusFilter');
     const summaryTotal = document.getElementById('summaryTotal');
     const summaryOk = document.getElementById('summaryOk');
     const summaryFailing = document.getElementById('summaryFailing');
@@ -402,18 +589,46 @@
     const feedback = document.getElementById('feedback');
     const refreshButton = document.getElementById('refreshButton');
     const newJobButton = document.getElementById('newJobButton');
+    const accountControls = document.getElementById('accountControls');
+    const accountEmail = document.getElementById('accountEmail');
+    const logoutButton = document.getElementById('logoutButton');
+    const authDialog = document.getElementById('authDialog');
+    const authForm = document.getElementById('authForm');
+    const authTitle = document.getElementById('authTitle');
+    const authIntro = document.getElementById('authIntro');
+    const authEmail = document.getElementById('authEmail');
+    const authPassword = document.getElementById('authPassword');
+    const authPasswordHint = document.getElementById('authPasswordHint');
+    const authMessage = document.getElementById('authMessage');
+    const authModeButton = document.getElementById('authModeButton');
+    const submitAuthButton = document.getElementById('submitAuthButton');
     const createJobDialog = document.getElementById('createJobDialog');
     const createJobForm = document.getElementById('createJobForm');
     const jobNameInput = document.getElementById('jobName');
+    const jobDescriptionInput = document.getElementById('jobDescription');
     const jobIntervalValueInput = document.getElementById('jobIntervalValue');
     const jobIntervalUnitSelect = document.getElementById('jobIntervalUnit');
+    const jobIntervalPreviewValue = document.getElementById('jobIntervalPreviewValue');
+    const jobGraceValueInput = document.getElementById('jobGraceValue');
+    const jobGraceUnitSelect = document.getElementById('jobGraceUnit');
     const jobEmailInput = document.getElementById('jobEmail');
+    const jobWebhookInput = document.getElementById('jobWebhook');
     const jobNameError = document.getElementById('jobNameError');
+    const jobDescriptionError = document.getElementById('jobDescriptionError');
     const jobIntervalError = document.getElementById('jobIntervalError');
+    const jobGraceError = document.getElementById('jobGraceError');
     const jobEmailError = document.getElementById('jobEmailError');
+    const jobWebhookError = document.getElementById('jobWebhookError');
     const createJobError = document.getElementById('createJobError');
     const cancelCreateJobButton = document.getElementById('cancelCreateJobButton');
     const submitCreateJobButton = document.getElementById('submitCreateJobButton');
+    const createdJobDialog = document.getElementById('createdJobDialog');
+    const createdJobDescription = document.getElementById('createdJobDescription');
+    const createdJobPingCommand = document.getElementById('createdJobPingCommand');
+    const copyPingCommandButton = document.getElementById('copyPingCommandButton');
+    const copyPingCommandStatus = document.getElementById('copyPingCommandStatus');
+    const createdJobMeta = document.getElementById('createdJobMeta');
+    const closeCreatedJobButton = document.getElementById('closeCreatedJobButton');
     const logsDialog = document.getElementById('logsDialog');
     const logsTitle = document.getElementById('logsTitle');
     const logsJobName = document.getElementById('logsJobName');
@@ -432,6 +647,9 @@
     let selectedLogJob = null;
     let jobToDelete = null;
     let jobToClearLogs = null;
+    let authMode = 'register';
+    let currentUser = null;
+    let csrfToken = '';
 
     function statusLabel(s) {
       switch (s) {
@@ -447,6 +665,7 @@
         created: 'Job criado',
         ping: 'Ping registrado',
         failing: 'Falha detectada',
+        notification_failed: 'Falha ao enviar notificação',
         reactivated: 'Job reativado',
         logs_cleared: 'Logs apagados',
         ok: 'Status OK',
@@ -476,6 +695,7 @@
 
     function setFieldError(input, errorElement, message) {
       errorElement.textContent = message || '';
+      errorElement.hidden = !message;
       if (message) {
         input.setAttribute('aria-invalid', 'true');
       } else {
@@ -492,11 +712,44 @@
       }
     }
 
+    function setGraceError(message) {
+      setFieldError(jobGraceValueInput, jobGraceError, message);
+      if (message) {
+        jobGraceUnitSelect.setAttribute('aria-invalid', 'true');
+      } else {
+        jobGraceUnitSelect.removeAttribute('aria-invalid');
+      }
+    }
+
     function formatIntervalMinutes(minutes) {
+      if (minutes === 0) return '0 minuto(s)';
       if (minutes % 10080 === 0) return `${minutes / 10080} semana(s)`;
       if (minutes % 1440 === 0) return `${minutes / 1440} dia(s)`;
       if (minutes % 60 === 0) return `${minutes / 60} hora(s)`;
       return `${minutes} minuto(s)`;
+    }
+
+    function getIntervalMinutes() {
+      const value = Number(jobIntervalValueInput.value);
+      const unit = INTERVAL_UNITS[jobIntervalUnitSelect.value] || INTERVAL_UNITS.minutes;
+      return value * unit.factor;
+    }
+
+    function getGraceMinutes() {
+      const value = Number(jobGraceValueInput.value || 0);
+      const factor = jobGraceUnitSelect.value === 'hours' ? 60 : 1;
+      return value * factor;
+    }
+
+    function updateIntervalPreview() {
+      const intervalRaw = jobIntervalValueInput.value.trim();
+      const intervalValue = Number(intervalRaw);
+      if (!intervalRaw || !Number.isInteger(intervalValue) || intervalValue < 1) {
+        jobIntervalPreviewValue.textContent = '—';
+        return;
+      }
+      const interval = getIntervalMinutes();
+      jobIntervalPreviewValue.textContent = `${formatIntervalMinutes(interval)} (${interval} min)`;
     }
 
     function validateJobForm() {
@@ -511,10 +764,18 @@
       setFieldError(jobNameInput, jobNameError, nameError);
       if (nameError && !firstInvalid) firstInvalid = jobNameInput;
 
+      const description = jobDescriptionInput.value.trim();
+      const descriptionError = description.length > 280
+        ? 'Use no máximo 280 caracteres.'
+        : '';
+      setFieldError(jobDescriptionInput, jobDescriptionError, descriptionError);
+      if (descriptionError && !firstInvalid) firstInvalid = jobDescriptionInput;
+
       const intervalRaw = jobIntervalValueInput.value.trim();
       const intervalValue = Number(intervalRaw);
       const unit = INTERVAL_UNITS[jobIntervalUnitSelect.value] || INTERVAL_UNITS.minutes;
       const interval = intervalValue * unit.factor;
+      const grace = getGraceMinutes();
       const intervalError =
         !intervalRaw || !Number.isInteger(intervalValue)
           ? 'Informe uma quantidade inteira.'
@@ -526,6 +787,19 @@
       setIntervalError(intervalError);
       if (intervalError && !firstInvalid) firstInvalid = jobIntervalValueInput;
 
+      const graceRaw = jobGraceValueInput.value.trim();
+      const graceValue = graceRaw === '' ? 0 : Number(graceRaw);
+      const graceError =
+        graceRaw !== '' && (!Number.isInteger(graceValue) || graceValue < 0)
+          ? 'Informe um número inteiro a partir de 0.'
+          : grace > MAX_INTERVAL_MINUTES
+            ? 'A tolerância máxima é 1 semana.'
+            : interval + grace > MAX_INTERVAL_MINUTES
+              ? 'Intervalo + tolerância não pode passar de 1 semana (10080 minutos).'
+              : '';
+      setGraceError(graceError);
+      if (graceError && !firstInvalid) firstInvalid = jobGraceValueInput;
+
       const email = jobEmailInput.value.trim();
       const emailError =
         email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
@@ -534,27 +808,83 @@
       setFieldError(jobEmailInput, jobEmailError, emailError);
       if (emailError && !firstInvalid) firstInvalid = jobEmailInput;
 
-      return { valid: !firstInvalid, firstInvalid, name, interval, email };
+      const webhook = jobWebhookInput.value.trim();
+      let webhookError = '';
+      if (webhook) {
+        try {
+          const parsed = new URL(webhook);
+          if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) {
+            webhookError = 'Use uma URL HTTP ou HTTPS sem usuário ou senha.';
+          }
+        } catch {
+          webhookError = 'Informe uma URL HTTP ou HTTPS válida.';
+        }
+      }
+      setFieldError(jobWebhookInput, jobWebhookError, webhookError);
+      if (webhookError && !firstInvalid) firstInvalid = jobWebhookInput;
+
+      return {
+        valid: !firstInvalid,
+        firstInvalid,
+        name,
+        description,
+        interval,
+        graceMinutes: grace,
+        email,
+        webhook,
+      };
     }
 
     function openCreateJobDialog() {
       createJobForm.reset();
       jobIntervalValueInput.value = '1';
       jobIntervalUnitSelect.value = 'minutes';
+      jobGraceValueInput.value = '0';
+      jobGraceUnitSelect.value = 'minutes';
       setFieldError(jobNameInput, jobNameError, '');
+      setFieldError(jobDescriptionInput, jobDescriptionError, '');
       setIntervalError('');
+      setGraceError('');
       setFieldError(jobEmailInput, jobEmailError, '');
+      setFieldError(jobWebhookInput, jobWebhookError, '');
       createJobError.textContent = '';
+      createJobError.hidden = true;
+      updateIntervalPreview();
       submitCreateJobButton.disabled = false;
       submitCreateJobButton.textContent = 'Criar cron job';
       createJobDialog.showModal();
     }
 
     async function requestJson(url, options = {}) {
-      const response = await fetch(url, options);
+      const headers = new Headers(options.headers || {});
+      const method = (options.method || 'GET').toUpperCase();
+      if (csrfToken && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+        headers.set('X-CSRF-Token', csrfToken);
+      }
+      const response = await fetch(url, { ...options, headers });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(data.error || `Erro ${response.status} ao executar a ação.`);
+        const error = new Error(data.error || `Erro ${response.status} ao executar a ação.`);
+        error.status = response.status;
+        if (response.status === 401 && currentUser) {
+          currentUser = null;
+          csrfToken = '';
+          for (const dialog of [
+            createJobDialog,
+            createdJobDialog,
+            logsDialog,
+            deleteDialog,
+            clearLogsDialog,
+          ]) {
+            if (dialog.open) {
+              dialog.returnValue = '';
+              dialog.close();
+            }
+          }
+          renderAccount();
+          showAuthDialog('login');
+        }
+        throw error;
       }
       return data;
     }
@@ -579,11 +909,10 @@
 
     function renderJobs(jobs) {
       currentJobs = jobs;
-      jobsGrid.replaceChildren();
       renderSummary(jobs);
+      renderFilteredJobs();
 
       if (!jobs || jobs.length === 0) {
-        jobsGrid.hidden = true;
         jobsEmpty.hidden = false;
         jobsEmpty.innerHTML = '<strong>Nenhum cron job ainda.</strong><br>Clique em “Novo cron job” para monitorar o primeiro job programado.';
         jobsCount.textContent = '0 jobs';
@@ -593,92 +922,13 @@
         return;
       }
 
-      jobsGrid.hidden = false;
-      jobsEmpty.hidden = true;
       jobsCount.textContent = jobs.length === 1 ? '1 job' : `${jobs.length} jobs`;
 
       let hasFailing = false;
       let hasWaiting = false;
-
-      jobs.forEach(job => {
-        const st = statusLabel(job.status);
+      jobs.forEach((job) => {
         if (job.status === 'failing') hasFailing = true;
         if (job.status === 'waiting') hasWaiting = true;
-
-        const item = document.createElement('li');
-        const card = document.createElement('article');
-        card.className = 'job-card';
-        card.dataset.status = job.status;
-        card.setAttribute('aria-labelledby', `job-title-${job.id}`);
-
-        const cardHeader = document.createElement('header');
-        const headingGroup = document.createElement('div');
-        const title = document.createElement('h3');
-        title.id = `job-title-${job.id}`;
-        title.textContent = job.name;
-        const id = document.createElement('p');
-        id.className = 'job-title-meta mono';
-        id.textContent = job.id;
-        headingGroup.append(title, id);
-
-        const status = document.createElement('span');
-        status.className = `status ${st.cls}`;
-        const dot = document.createElement('span');
-        dot.className = 'dot';
-        dot.setAttribute('aria-hidden', 'true');
-        status.append(dot, document.createTextNode(st.label));
-        cardHeader.append(headingGroup, status);
-
-        const details = document.createElement('dl');
-        details.className = 'job-details';
-
-        const addDetail = (label, value) => {
-          const wrapper = document.createElement('div');
-          const term = document.createElement('dt');
-          term.textContent = label;
-          const description = document.createElement('dd');
-          description.textContent = value;
-          wrapper.append(term, description);
-          details.append(wrapper);
-        };
-
-        addDetail('Último ping', fmtDate(job.lastPing));
-        addDetail('Intervalo esperado', `${formatIntervalMinutes(job.intervalMinutes)} (${job.intervalMinutes} min)`);
-        addDetail('E-mail de notificação', job.notificationEmail || 'Não informado');
-        addDetail('Criado em', fmtDate(job.createdAt));
-
-        const cardFooter = document.createElement('footer');
-        const actions = document.createElement('div');
-        actions.className = 'actions';
-
-        if (job.status !== 'ok') {
-          const reactivateButton = createActionButton(
-            'Reativar',
-            'reactivate',
-            `Reativar job ${job.name}`,
-            () => reactivateJob(job, reactivateButton)
-          );
-          actions.append(reactivateButton);
-        }
-
-        const logsButton = createActionButton(
-          'Ver logs',
-          '',
-          `Ver logs do job ${job.name}`,
-          () => openLogs(job, logsButton)
-        );
-        const deleteButton = createActionButton(
-          'Excluir',
-          'danger',
-          `Excluir job ${job.name}`,
-          () => askDeleteJob(job)
-        );
-        actions.append(logsButton, deleteButton);
-        cardFooter.append(actions);
-
-        card.append(cardHeader, details, cardFooter);
-        item.append(card);
-        jobsGrid.append(item);
       });
 
       if (hasFailing) {
@@ -695,6 +945,112 @@
       updated.textContent = 'Atualizado em ' + new Date().toLocaleTimeString('pt-BR');
     }
 
+    function renderFilteredJobs() {
+      const query = jobSearch.value.trim().toLocaleLowerCase('pt-BR');
+      const status = statusFilter.value;
+      const filtered = currentJobs.filter((job) => {
+        const matchesText =
+          !query ||
+          job.name.toLocaleLowerCase('pt-BR').includes(query) ||
+          job.id.toLocaleLowerCase('pt-BR').includes(query);
+        return matchesText && (status === 'all' || job.status === status);
+      });
+
+      jobsGrid.replaceChildren();
+      if (currentJobs.length === 0) {
+        jobsGrid.hidden = true;
+        jobsEmpty.hidden = false;
+        return;
+      }
+      jobsGrid.hidden = filtered.length === 0;
+      jobsEmpty.hidden = filtered.length > 0;
+      jobsCount.textContent = filtered.length === currentJobs.length
+        ? `${currentJobs.length} ${currentJobs.length === 1 ? 'job' : 'jobs'}`
+        : `${filtered.length} de ${currentJobs.length} jobs`;
+      if (filtered.length === 0) {
+        jobsEmpty.textContent = 'Nenhum job corresponde à busca e ao status selecionados.';
+        return;
+      }
+      filtered.forEach((job) => {
+        renderJobCard(job);
+      });
+    }
+
+    function renderJobCard(job) {
+      const st = statusLabel(job.status);
+      const item = document.createElement('li');
+      const card = document.createElement('article');
+      card.className = 'job-card';
+      card.dataset.status = job.status;
+      card.setAttribute('aria-labelledby', `job-title-${job.id}`);
+
+      const cardHeader = document.createElement('header');
+      const headingGroup = document.createElement('div');
+      const title = document.createElement('h3');
+      title.id = `job-title-${job.id}`;
+      title.textContent = job.name;
+      const id = document.createElement('p');
+      id.className = 'job-title-meta mono';
+      id.textContent = job.id;
+      headingGroup.append(title, id);
+
+      const statusBadge = document.createElement('span');
+      statusBadge.className = `status ${st.cls}`;
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.setAttribute('aria-hidden', 'true');
+      statusBadge.append(dot, document.createTextNode(st.label));
+      cardHeader.append(headingGroup, statusBadge);
+
+      const details = document.createElement('dl');
+      details.className = 'job-details';
+      const addDetail = (label, value) => {
+        const wrapper = document.createElement('div');
+        const term = document.createElement('dt');
+        term.textContent = label;
+        const description = document.createElement('dd');
+        description.textContent = value;
+        wrapper.append(term, description);
+        details.append(wrapper);
+      };
+      addDetail('Último ping', fmtDate(job.lastPing));
+      addDetail('Janela de falha', formatIntervalMinutes(job.intervalMinutes + (job.graceMinutes || 0)));
+      if (job.notificationEmail) addDetail('E-mail de alerta', job.notificationEmail);
+      if (job.notificationWebhook) addDetail('Webhook', new URL(job.notificationWebhook).host);
+      if (job.description) addDetail('Descrição', job.description);
+      addDetail('Criado em', fmtDate(job.createdAt));
+
+      const cardFooter = document.createElement('footer');
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      if (job.status !== 'ok') {
+        const reactivateButton = createActionButton(
+          'Reativar',
+          'reactivate',
+          `Reativar job ${job.name}`,
+          () => reactivateJob(job, reactivateButton)
+        );
+        actions.append(reactivateButton);
+      }
+      const logsButton = createActionButton(
+        'Ver logs',
+        '',
+        `Ver logs do job ${job.name}`,
+        () => openLogs(job, logsButton)
+      );
+      const deleteButton = createActionButton(
+        'Excluir',
+        'danger',
+        `Excluir job ${job.name}`,
+        () => askDeleteJob(job)
+      );
+      actions.append(logsButton, deleteButton);
+      cardFooter.append(actions);
+      card.append(cardHeader, details, cardFooter);
+      item.append(card);
+      jobsGrid.append(item);
+    }
+
     async function loadJobs({ keepFeedback = true } = {}) {
       refreshButton.disabled = true;
       refreshButton.textContent = 'Atualizando…';
@@ -704,6 +1060,13 @@
         renderJobs(jobs);
         if (!keepFeedback) setFeedback('');
       } catch (err) {
+        if (err.status === 401) {
+          jobsGrid.replaceChildren();
+          jobsGrid.hidden = true;
+          jobsEmpty.hidden = true;
+          jobsCount.textContent = 'Entre na sua conta';
+          return;
+        }
         jobsGrid.replaceChildren();
         jobsGrid.hidden = true;
         jobsEmpty.hidden = false;
@@ -828,15 +1191,26 @@
     refreshButton.addEventListener('click', () => loadJobs({ keepFeedback: false }));
     newJobButton.addEventListener('click', openCreateJobDialog);
     cancelCreateJobButton.addEventListener('click', () => createJobDialog.close());
-    [jobNameInput, jobIntervalValueInput, jobEmailInput].forEach((input) => {
+    [jobNameInput, jobDescriptionInput, jobIntervalValueInput, jobGraceValueInput, jobEmailInput, jobWebhookInput].forEach((input) => {
       input.addEventListener('input', () => {
         const errorElement = input === jobNameInput
           ? jobNameError
-          : input === jobIntervalValueInput
-            ? jobIntervalError
-            : jobEmailError;
+          : input === jobDescriptionInput
+            ? jobDescriptionError
+            : input === jobIntervalValueInput
+              ? jobIntervalError
+              : input === jobGraceValueInput
+                ? jobGraceError
+                : input === jobEmailInput
+                  ? jobEmailError
+                  : jobWebhookError;
         if (input.getAttribute('aria-invalid') === 'true') {
-          setFieldError(input, errorElement, '');
+          if (input === jobIntervalValueInput) setIntervalError('');
+          else if (input === jobGraceValueInput) setGraceError('');
+          else setFieldError(input, errorElement, '');
+        }
+        if (input === jobIntervalValueInput || input === jobGraceValueInput) {
+          updateIntervalPreview();
         }
       });
     });
@@ -844,15 +1218,34 @@
       if (jobIntervalUnitSelect.getAttribute('aria-invalid') === 'true') {
         setIntervalError('');
       }
+      updateIntervalPreview();
+    });
+    jobGraceUnitSelect.addEventListener('change', () => {
+      if (jobGraceUnitSelect.getAttribute('aria-invalid') === 'true') {
+        setGraceError('');
+      }
+      updateIntervalPreview();
+    });
+    closeCreatedJobButton.addEventListener('click', () => createdJobDialog.close());
+    copyPingCommandButton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(createdJobPingCommand.textContent);
+        copyPingCommandStatus.textContent = 'Comando copiado.';
+      } catch (error) {
+        copyPingCommandStatus.textContent = 'Não foi possível copiar. Selecione e copie o comando manualmente.';
+        console.error('Falha ao copiar o comando de ping:', error);
+      }
     });
 
     createJobForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       createJobError.textContent = '';
+      createJobError.hidden = true;
 
       const validation = validateJobForm();
       if (!validation.valid) {
         createJobError.textContent = 'Confira os campos destacados e tente novamente.';
+        createJobError.hidden = false;
         validation.firstInvalid?.focus();
         return;
       }
@@ -867,15 +1260,29 @@
           body: JSON.stringify({
             name: validation.name,
             intervalMinutes: validation.interval,
+            description: validation.description || null,
+
+            graceMinutes: validation.graceMinutes,
             notificationEmail: validation.email || null,
+            notificationWebhook: validation.webhook || null,
           }),
         });
 
         createJobDialog.close();
-        setFeedback(`Cron job “${job.name}” criado. Copie o ID ${job.id} para enviar o ping.`, 'success');
+        setFeedback(`Cron job “${job.name}” criado.`, 'success');
         await loadJobs();
+
+        createdJobDescription.textContent =
+          `“${job.name}” foi criado e está aguardando o primeiro ping. Envie o ping abaixo para sair de “Aguardando”:`;
+        createdJobPingCommand.textContent =
+          `curl -X POST ${window.location.origin}/api/ping/${job.id}`;
+        createdJobMeta.textContent =
+          `Intervalo: ${formatIntervalMinutes(job.intervalMinutes)}; tolerância: ${formatIntervalMinutes(job.graceMinutes)}` +
+          (validation.description ? ` • ${validation.description}` : '');
+        createdJobDialog.showModal();
       } catch (err) {
         createJobError.textContent = err.message;
+        createJobError.hidden = false;
         submitCreateJobButton.disabled = false;
         submitCreateJobButton.textContent = 'Criar cron job';
       }
@@ -883,6 +1290,61 @@
 
     closeLogsButton.addEventListener('click', () => logsDialog.close());
     clearLogsButton.addEventListener('click', askClearLogs);
+    authModeButton.addEventListener('click', () => {
+      setAuthMode(authMode === 'register' ? 'login' : 'register');
+    });
+    authForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      authMessage.hidden = true;
+      authMessage.textContent = '';
+      if (!authForm.reportValidity()) return;
+
+      submitAuthButton.disabled = true;
+      submitAuthButton.textContent = authMode === 'register' ? 'Criando conta…' : 'Entrando…';
+      try {
+        const response = await fetch(`/api/auth/${authMode}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: authEmail.value.trim(),
+            password: authPassword.value,
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || `Erro ${response.status} ao acessar a conta.`);
+
+        currentUser = result.user;
+        csrfToken = result.csrfToken;
+        authDialog.close();
+        authForm.reset();
+        renderAccount();
+        await loadJobs({ keepFeedback: false });
+      } catch (error) {
+        authMessage.textContent = error.message;
+        authMessage.hidden = false;
+      } finally {
+        submitAuthButton.disabled = false;
+        submitAuthButton.textContent = authMode === 'register' ? 'Criar conta' : 'Entrar';
+      }
+    });
+    logoutButton.addEventListener('click', async () => {
+      logoutButton.disabled = true;
+      try {
+        await requestJson('/api/auth/logout', { method: 'POST' });
+        currentUser = null;
+        csrfToken = '';
+        currentJobs = [];
+        renderAccount();
+        renderJobs([]);
+        showAuthDialog('login');
+      } catch (error) {
+        setFeedback(error.message, 'error');
+      } finally {
+        logoutButton.disabled = false;
+      }
+    });
+    jobSearch.addEventListener('input', renderFilteredJobs);
+    statusFilter.addEventListener('change', renderFilteredJobs);
 
     deleteDialog.addEventListener('close', async () => {
       const confirmed = deleteDialog.returnValue === 'delete';
@@ -926,10 +1388,65 @@
       }
     });
 
-    loadJobs({ keepFeedback: false });
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isRegister = mode === 'register';
+      authTitle.textContent = isRegister ? 'Criar sua conta' : 'Entrar na sua conta';
+      authIntro.textContent = isRegister
+        ? 'Crie uma conta para monitorar seus cron jobs.'
+        : 'Entre para acessar os cron jobs da sua conta.';
+      authPassword.autocomplete = isRegister ? 'new-password' : 'current-password';
+      authPasswordHint.hidden = !isRegister;
+      authPassword.minLength = isRegister ? 12 : 1;
+      authModeButton.textContent = isRegister ? 'Já tem conta? Entrar' : 'Criar uma conta';
+      submitAuthButton.textContent = isRegister ? 'Criar conta' : 'Entrar';
+      authMessage.hidden = true;
+      authMessage.textContent = '';
+    }
+
+    function showAuthDialog(mode) {
+      setAuthMode(mode);
+      if (!authDialog.open) authDialog.showModal();
+      authEmail.focus();
+    }
+
+    function renderAccount() {
+      accountControls.hidden = !currentUser;
+      accountEmail.textContent = currentUser?.email || '';
+      newJobButton.hidden = !currentUser;
+      refreshButton.hidden = !currentUser;
+      if (!currentUser) {
+        jobsGrid.hidden = true;
+        jobsEmpty.hidden = true;
+      }
+    }
+
+    async function initializeDashboard() {
+      try {
+        const response = await fetch('/api/auth/me');
+        if (!response.ok) throw new Error(`Erro ${response.status} ao verificar a sessão.`);
+        const session = await response.json();
+        if (session.authenticated) {
+          currentUser = session.user;
+          csrfToken = session.csrfToken;
+          renderAccount();
+          await loadJobs({ keepFeedback: false });
+        } else {
+          renderAccount();
+          showAuthDialog('register');
+        }
+      } catch (err) {
+        setFeedback(err.message, 'error');
+      }
+    }
+
+    initializeDashboard();
     setInterval(() => {
       if (
+        currentUser &&
+        !authDialog.open &&
         !createJobDialog.open &&
+        !createdJobDialog.open &&
         !logsDialog.open &&
         !deleteDialog.open &&
         !clearLogsDialog.open
