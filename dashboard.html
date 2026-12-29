@@ -94,7 +94,22 @@
     .dialog-actions .danger { background: #dc2626; color: #fff; }
     .job-form { display: grid; gap: 18px; }
     .field { display: grid; gap: 6px; }
-    .field label { font-weight: 600; }
+    .field label, .field legend { font-weight: 600; }
+    .duration-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; }
+    .duration-row input, .duration-row select {
+      inline-size: 100%;
+      min-block-size: 48px;
+      padding: 10px 12px;
+      border: 1px solid #767676;
+      border-radius: 10px;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      background: #fff;
+      color: inherit;
+    }
+    .duration-row input:focus-visible, .duration-row select:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+    .duration-row input:user-invalid { border-color: #b91c1c; }
+    @media (max-width: 480px) { .duration-row { grid-template-columns: 1fr; } }
     .field input {
       inline-size: 100%;
       min-block-size: 48px;
@@ -180,23 +195,41 @@
             <p class="field-error" id="jobNameError" aria-live="polite"></p>
           </div>
 
-          <div class="field">
-            <label for="jobInterval">Intervalo máximo entre pings (minutos) <span aria-hidden="true">*</span></label>
-            <input
-              id="jobInterval"
-              name="intervalMinutes"
-              type="number"
-              min="1"
-              max="10080"
-              step="1"
-              value="60"
-              required
-              inputmode="numeric"
-              aria-describedby="jobIntervalHint jobIntervalError"
-            >
-            <p class="hint" id="jobIntervalHint">De 1 a 10080 minutos (até 7 dias). Padrão: 60.</p>
+          <fieldset class="field">
+            <legend>Intervalo máximo entre pings <span aria-hidden="true">*</span></legend>
+            <div class="duration-row">
+              <div class="duration-value">
+                <label for="jobIntervalValue" class="visually-hidden">Quantidade</label>
+                <input
+                  id="jobIntervalValue"
+                  name="intervalValue"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value="1"
+                  required
+                  inputmode="numeric"
+                  aria-describedby="jobIntervalHint jobIntervalError"
+                >
+              </div>
+              <div class="duration-unit">
+                <label for="jobIntervalUnit" class="visually-hidden">Unidade de tempo</label>
+                <select
+                  id="jobIntervalUnit"
+                  name="intervalUnit"
+                  required
+                  aria-describedby="jobIntervalHint jobIntervalError"
+                >
+                  <option value="minutes" selected>minuto(s)</option>
+                  <option value="hours">hora(s)</option>
+                  <option value="days">dia(s)</option>
+                  <option value="weeks">semana(s)</option>
+                </select>
+              </div>
+            </div>
+            <p class="hint" id="jobIntervalHint">Ex.: 2 horas, 1 dia ou 1 semana. Máximo equivalente: 1 semana (10080 minutos).</p>
             <p class="field-error" id="jobIntervalError" aria-live="polite"></p>
-          </div>
+          </fieldset>
 
           <div class="field">
             <label for="jobEmail">E-mail de notificação (opcional)</label>
@@ -275,7 +308,8 @@
     const createJobDialog = document.getElementById('createJobDialog');
     const createJobForm = document.getElementById('createJobForm');
     const jobNameInput = document.getElementById('jobName');
-    const jobIntervalInput = document.getElementById('jobInterval');
+    const jobIntervalValueInput = document.getElementById('jobIntervalValue');
+    const jobIntervalUnitSelect = document.getElementById('jobIntervalUnit');
     const jobEmailInput = document.getElementById('jobEmail');
     const jobNameError = document.getElementById('jobNameError');
     const jobIntervalError = document.getElementById('jobIntervalError');
@@ -335,6 +369,14 @@
       feedback.className = `feedback ${type}`.trim();
     }
 
+    const INTERVAL_UNITS = {
+      minutes: { factor: 1, label: 'minuto(s)' },
+      hours: { factor: 60, label: 'hora(s)' },
+      days: { factor: 1440, label: 'dia(s)' },
+      weeks: { factor: 10080, label: 'semana(s)' },
+    };
+    const MAX_INTERVAL_MINUTES = 10080;
+
     function setFieldError(input, errorElement, message) {
       errorElement.textContent = message || '';
       if (message) {
@@ -342,6 +384,22 @@
       } else {
         input.removeAttribute('aria-invalid');
       }
+    }
+
+    function setIntervalError(message) {
+      setFieldError(jobIntervalValueInput, jobIntervalError, message);
+      if (message) {
+        jobIntervalUnitSelect.setAttribute('aria-invalid', 'true');
+      } else {
+        jobIntervalUnitSelect.removeAttribute('aria-invalid');
+      }
+    }
+
+    function formatIntervalMinutes(minutes) {
+      if (minutes % 10080 === 0) return `${minutes / 10080} semana(s)`;
+      if (minutes % 1440 === 0) return `${minutes / 1440} dia(s)`;
+      if (minutes % 60 === 0) return `${minutes / 60} hora(s)`;
+      return `${minutes} minuto(s)`;
     }
 
     function validateJobForm() {
@@ -356,16 +414,20 @@
       setFieldError(jobNameInput, jobNameError, nameError);
       if (nameError && !firstInvalid) firstInvalid = jobNameInput;
 
-      const intervalRaw = jobIntervalInput.value.trim();
-      const interval = Number(intervalRaw);
+      const intervalRaw = jobIntervalValueInput.value.trim();
+      const intervalValue = Number(intervalRaw);
+      const unit = INTERVAL_UNITS[jobIntervalUnitSelect.value] || INTERVAL_UNITS.minutes;
+      const interval = intervalValue * unit.factor;
       const intervalError =
-        !intervalRaw || !Number.isInteger(interval)
-          ? 'Informe um número inteiro de minutos.'
-          : interval < 1 || interval > 10080
-            ? 'Use um intervalo entre 1 e 10080 minutos.'
-            : '';
-      setFieldError(jobIntervalInput, jobIntervalError, intervalError);
-      if (intervalError && !firstInvalid) firstInvalid = jobIntervalInput;
+        !intervalRaw || !Number.isInteger(intervalValue)
+          ? 'Informe uma quantidade inteira.'
+          : intervalValue < 1
+            ? 'Use uma quantidade a partir de 1.'
+            : interval < 1 || interval > MAX_INTERVAL_MINUTES
+              ? `O intervalo máximo é 1 semana (10080 minutos). Você informou ${formatIntervalMinutes(interval)}.`
+              : '';
+      setIntervalError(intervalError);
+      if (intervalError && !firstInvalid) firstInvalid = jobIntervalValueInput;
 
       const email = jobEmailInput.value.trim();
       const emailError =
@@ -380,9 +442,10 @@
 
     function openCreateJobDialog() {
       createJobForm.reset();
-      jobIntervalInput.value = '60';
+      jobIntervalValueInput.value = '1';
+      jobIntervalUnitSelect.value = 'minutes';
       setFieldError(jobNameInput, jobNameError, '');
-      setFieldError(jobIntervalInput, jobIntervalError, '');
+      setIntervalError('');
       setFieldError(jobEmailInput, jobEmailError, '');
       createJobError.textContent = '';
       submitCreateJobButton.disabled = false;
@@ -474,7 +537,7 @@
         };
 
         addDetail('Último ping', fmtDate(job.lastPing));
-        addDetail('Intervalo esperado', `${job.intervalMinutes} min`);
+        addDetail('Intervalo esperado', `${formatIntervalMinutes(job.intervalMinutes)} (${job.intervalMinutes} min)`);
         addDetail('E-mail de notificação', job.notificationEmail || 'Não informado');
         addDetail('Criado em', fmtDate(job.createdAt));
 
@@ -655,17 +718,22 @@
     refreshButton.addEventListener('click', () => loadJobs({ keepFeedback: false }));
     newJobButton.addEventListener('click', openCreateJobDialog);
     cancelCreateJobButton.addEventListener('click', () => createJobDialog.close());
-    [jobNameInput, jobIntervalInput, jobEmailInput].forEach((input) => {
+    [jobNameInput, jobIntervalValueInput, jobEmailInput].forEach((input) => {
       input.addEventListener('input', () => {
         const errorElement = input === jobNameInput
           ? jobNameError
-          : input === jobIntervalInput
+          : input === jobIntervalValueInput
             ? jobIntervalError
             : jobEmailError;
         if (input.getAttribute('aria-invalid') === 'true') {
           setFieldError(input, errorElement, '');
         }
       });
+    });
+    jobIntervalUnitSelect.addEventListener('change', () => {
+      if (jobIntervalUnitSelect.getAttribute('aria-invalid') === 'true') {
+        setIntervalError('');
+      }
     });
 
     createJobForm.addEventListener('submit', async (event) => {
