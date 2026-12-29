@@ -14,26 +14,45 @@
     .badge.ok { background: #d4fcd4; color: #1b5e20; }
     .badge.failing { background: #ffcdd2; color: #b71c1c; }
     .badge.waiting { background: #fff3cd; color: #856404; }
-    .table-wrapper {
-      overflow: auto;
-      max-inline-size: 100%;
-      border-radius: 12px;
-      container-type: inline-size;
+    main { display: grid; gap: 16px; }
+    .count { color: #666; font-size: 14px; }
+    .jobs-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .jobs-heading h2 { font-size: 18px; }
+    .jobs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: 16px;
+      list-style: none;
+    }
+    .job-card {
+      display: flex;
+      flex-direction: column;
+      min-inline-size: 0;
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-inline-start: 6px solid #9ca3af;
+      border-radius: 16px;
+      padding: 20px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
-    table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; }
-    caption { text-align: start; padding: 16px; font-weight: 600; background: #fff; }
-    th { text-align: start; padding: 16px; background: #fafafa; font-weight: 600; font-size: 14px; color: #333; border-bottom: 1px solid #e5e5e5; position: sticky; inset-block-start: 0; z-index: 1; }
-    td { padding: 16px; font-size: 14px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
-    tbody tr:hover { background: #fafafa; }
-    tbody tr:last-child td { border-bottom: none; }
-    .status { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
-    .dot.ok { background: #22c55e; }
-    .dot.failing { background: #ef4444; }
-    .dot.waiting { background: #f59e0b; }
+    .job-card[data-status="ok"] { border-inline-start-color: #22c55e; }
+    .job-card[data-status="failing"] { border-inline-start-color: #ef4444; }
+    .job-card[data-status="waiting"] { border-inline-start-color: #f59e0b; }
+    .job-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-block-end: 16px; }
+    .job-card h3 { font-size: 20px; overflow-wrap: anywhere; }
+    .job-title-meta { color: #666; font-size: 12px; margin-block-start: 4px; }
+    .job-details { display: grid; gap: 12px; margin-block-end: 20px; }
+    .job-details div { display: grid; gap: 3px; }
+    .job-details dt { color: #666; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .job-details dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+    .job-card footer { margin-block-start: auto; border-top: 1px solid #f0f0f0; padding-block-start: 16px; }
+    .status { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 999px; }
+    .status.ok { background: #dcfce7; color: #166534; }
+    .status.failing { background: #fee2e2; color: #991b1b; }
+    .status.waiting { background: #fef3c7; color: #92400e; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; background: currentColor; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #666; overflow-wrap: anywhere; }
-    .empty { text-align: center; padding: 40px; color: #666; }
+    .empty { text-align: center; padding: 40px; color: #666; background: #fff; border: 1px dashed #d1d5db; border-radius: 16px; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     button { min-block-size: 44px; min-inline-size: 44px; font: inherit; }
     :where(button):focus-visible { outline: 3px solid #ff0055; outline-offset: 2px; }
@@ -81,17 +100,9 @@
       white-space: nowrap !important;
     }
 
-    @container (width < 720px) {
-      table, thead, tbody, tr, th, td { display: block; --label-1: "Job"; --label-2: "Status"; --label-3: "Último ping"; --label-4: "Intervalo"; --label-5: "E-mail de notificação"; --label-6: "Ações"; }
-      thead { display: none; }
-      tbody tr { border-bottom: 12px solid #f5f5f7; padding-block: 8px; }
-      tbody td { border-bottom: 0; padding-block: 8px; }
-      td:nth-child(1)::before { content: var(--label-1) ": "; font-weight: 600; }
-      td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 600; }
-      td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 600; }
-      td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 600; }
-      td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 600; }
-      td:nth-child(6)::before { content: var(--label-6) ": "; font-weight: 600; }
+    @media (max-width: 560px) {
+      body { padding: 16px; }
+      .job-card footer .actions > * { flex: 1 1 auto; }
     }
   </style>
 </head>
@@ -106,24 +117,13 @@
     </header>
 
     <main>
-      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="jobs-caption">
-        <table>
-          <caption id="jobs-caption">Jobs monitorados e suas ações</caption>
-          <thead>
-            <tr>
-              <th scope="col">Job</th>
-              <th scope="col">Status</th>
-              <th scope="col">Último ping</th>
-              <th scope="col">Intervalo</th>
-              <th scope="col">E-mail de notificação</th>
-              <th scope="col">Ações</th>
-            </tr>
-          </thead>
-          <tbody id="tbody">
-            <tr><td colspan="6" class="empty">Carregando jobs…</td></tr>
-          </tbody>
-        </table>
+      <div class="jobs-heading">
+        <h2 id="jobs-caption">Jobs monitorados</h2>
+        <p class="count" id="jobsCount">Carregando…</p>
       </div>
+
+      <p class="empty" id="jobsEmpty">Carregando jobs…</p>
+      <ul class="jobs-grid" id="jobsGrid" aria-labelledby="jobs-caption" hidden></ul>
 
       <p class="feedback" id="feedback" aria-live="polite" aria-atomic="true"></p>
       <p class="updated" id="updated">Atualizado em —</p>
@@ -167,7 +167,9 @@
 
   <script>
     const API = '/api/jobs';
-    const tbody = document.getElementById('tbody');
+    const jobsGrid = document.getElementById('jobsGrid');
+    const jobsEmpty = document.getElementById('jobsEmpty');
+    const jobsCount = document.getElementById('jobsCount');
     const badge = document.getElementById('badge');
     const updated = document.getElementById('updated');
     const feedback = document.getElementById('feedback');
@@ -245,21 +247,22 @@
 
     function renderJobs(jobs) {
       currentJobs = jobs;
-      tbody.replaceChildren();
+      jobsGrid.replaceChildren();
 
       if (!jobs || jobs.length === 0) {
-        const tr = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = 6;
-        td.className = 'empty';
-        td.textContent = 'Nenhum job cadastrado.';
-        tr.append(td);
-        tbody.append(tr);
+        jobsGrid.hidden = true;
+        jobsEmpty.hidden = false;
+        jobsEmpty.textContent = 'Nenhum job cadastrado.';
+        jobsCount.textContent = '0 jobs';
         badge.textContent = '0 jobs';
         badge.className = 'badge waiting';
         updated.textContent = 'Atualizado em ' + new Date().toLocaleTimeString('pt-BR');
         return;
       }
+
+      jobsGrid.hidden = false;
+      jobsEmpty.hidden = true;
+      jobsCount.textContent = jobs.length === 1 ? '1 job' : `${jobs.length} jobs`;
 
       let hasFailing = false;
       let hasWaiting = false;
@@ -269,43 +272,51 @@
         if (job.status === 'failing') hasFailing = true;
         if (job.status === 'waiting') hasWaiting = true;
 
-        const tr = document.createElement('tr');
+        const item = document.createElement('li');
+        const card = document.createElement('article');
+        card.className = 'job-card';
+        card.dataset.status = job.status;
+        card.setAttribute('aria-labelledby', `job-title-${job.id}`);
 
-        const nameTd = document.createElement('td');
-        const nameSpan = document.createElement('span');
-        nameSpan.className = 'mono';
-        nameSpan.textContent = job.name;
-        nameTd.append(nameSpan);
+        const cardHeader = document.createElement('header');
+        const headingGroup = document.createElement('div');
+        const title = document.createElement('h3');
+        title.id = `job-title-${job.id}`;
+        title.textContent = job.name;
+        const id = document.createElement('p');
+        id.className = 'job-title-meta mono';
+        id.textContent = job.id;
+        headingGroup.append(title, id);
 
-        const statusTd = document.createElement('td');
-        const statusDiv = document.createElement('div');
-        statusDiv.className = 'status';
+        const status = document.createElement('span');
+        status.className = `status ${st.cls}`;
         const dot = document.createElement('span');
-        dot.className = `dot ${st.cls}`;
+        dot.className = 'dot';
         dot.setAttribute('aria-hidden', 'true');
-        const statusText = document.createElement('strong');
-        statusText.textContent = st.label;
-        statusDiv.append(dot, statusText);
-        statusTd.append(statusDiv);
+        status.append(dot, document.createTextNode(st.label));
+        cardHeader.append(headingGroup, status);
 
-        const pingTd = document.createElement('td');
-        const pingSpan = document.createElement('span');
-        pingSpan.className = 'mono';
-        pingSpan.textContent = fmtDate(job.lastPing);
-        pingTd.append(pingSpan);
+        const details = document.createElement('dl');
+        details.className = 'job-details';
 
-        const intervalTd = document.createElement('td');
-        intervalTd.textContent = `${job.intervalMinutes} min`;
+        const addDetail = (label, value) => {
+          const wrapper = document.createElement('div');
+          const term = document.createElement('dt');
+          term.textContent = label;
+          const description = document.createElement('dd');
+          description.textContent = value;
+          wrapper.append(term, description);
+          details.append(wrapper);
+        };
 
-        const emailTd = document.createElement('td');
-        const emailSpan = document.createElement('span');
-        emailSpan.className = 'mono';
-        emailSpan.textContent = job.notificationEmail || '—';
-        emailTd.append(emailSpan);
+        addDetail('Último ping', fmtDate(job.lastPing));
+        addDetail('Intervalo esperado', `${job.intervalMinutes} min`);
+        addDetail('E-mail de notificação', job.notificationEmail || 'Não informado');
+        addDetail('Criado em', fmtDate(job.createdAt));
 
-        const actionsTd = document.createElement('td');
-        const actionsDiv = document.createElement('div');
-        actionsDiv.className = 'actions';
+        const cardFooter = document.createElement('footer');
+        const actions = document.createElement('div');
+        actions.className = 'actions';
 
         if (job.status !== 'ok') {
           const reactivateButton = createActionButton(
@@ -314,11 +325,11 @@
             `Reativar job ${job.name}`,
             () => reactivateJob(job, reactivateButton)
           );
-          actionsDiv.append(reactivateButton);
+          actions.append(reactivateButton);
         }
 
         const logsButton = createActionButton(
-          'Logs',
+          'Ver logs',
           '',
           `Ver logs do job ${job.name}`,
           () => openLogs(job, logsButton)
@@ -329,11 +340,12 @@
           `Excluir job ${job.name}`,
           () => askDeleteJob(job)
         );
-        actionsDiv.append(logsButton, deleteButton);
-        actionsTd.append(actionsDiv);
+        actions.append(logsButton, deleteButton);
+        cardFooter.append(actions);
 
-        tr.append(nameTd, statusTd, pingTd, intervalTd, emailTd, actionsTd);
-        tbody.append(tr);
+        card.append(cardHeader, details, cardFooter);
+        item.append(card);
+        jobsGrid.append(item);
       });
 
       if (hasFailing) {
@@ -359,13 +371,11 @@
         renderJobs(jobs);
         if (!keepFeedback) setFeedback('');
       } catch (err) {
-        const tr = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = 6;
-        td.className = 'empty';
-        td.textContent = 'Erro ao carregar jobs.';
-        tr.append(td);
-        tbody.replaceChildren(tr);
+        jobsGrid.replaceChildren();
+        jobsGrid.hidden = true;
+        jobsEmpty.hidden = false;
+        jobsEmpty.textContent = 'Erro ao carregar jobs.';
+        jobsCount.textContent = 'Erro ao carregar';
         setFeedback(err.message, 'error');
         console.error(err);
       } finally {
