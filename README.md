@@ -75,7 +75,7 @@ curl -X POST http://localhost:3000/api/ping/:id
 
 ### Dashboard
 
-Na raiz (`http://localhost:3000`) é possível **reativar** um job falho/aguardando, **ver os logs** de criação, ping, falha e reativação, **apagar os logs** de um job ou **excluir** o job (com confirmação de exclusão).
+Na raiz (`http://localhost:3000`) é possível **criar um novo cron job** pelo botão **Novo cron job** (nome, intervalo em minutos e e-mail opcional), além de **reativar** um job falho/aguardando, **ver os logs** de criação, ping, falha e reativação, **apagar os logs** de um job ou **excluir** o job (com confirmação de exclusão).
 
 ```bash
 # Reativar um job manualmente
@@ -114,6 +114,7 @@ docker run -p 3000:3000 -e PORT=3000 monitor-cron-jobs
 - [ ] Notificações por webhook (POST para URL do cliente)
 - [x] Dashboard HTML simples para visualização de status (acessível em `/`)
 - [x] Ações no dashboard: reativar job, ver logs, apagar logs e excluir job
+- [x] Cadastro de cron jobs pela interface (botão **Novo cron job**)
 - [ ] Autenticação básica / API keys
 - [ ] Plano de preços: Free (1 job) / Starter (US$5/mês) / Pro (ilimitado)
 

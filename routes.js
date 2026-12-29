@@ -29,10 +29,31 @@ router.get('/jobs/:id', async (req, res) => {
 // POST /api/jobs - cria um novo job
 router.post('/jobs', async (req, res) => {
   try {
-    const { name, intervalMinutes = 60, notificationEmail } = req.body;
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const intervalMinutes = body.intervalMinutes === undefined ? 60 : Number(body.intervalMinutes);
+    const notificationEmail =
+      typeof body.notificationEmail === 'string' && body.notificationEmail.trim()
+        ? body.notificationEmail.trim()
+        : null;
 
-    if (!name || typeof name !== 'string') {
+    if (!name) {
       return res.status(400).json({ error: 'Campo "name" é obrigatório' });
+    }
+    if (name.length > 100) {
+      return res.status(400).json({ error: 'Campo "name" deve ter no máximo 100 caracteres' });
+    }
+    if (!Number.isInteger(intervalMinutes) || intervalMinutes < 1 || intervalMinutes > 10080) {
+      return res.status(400).json({
+        error: 'Campo "intervalMinutes" deve ser um número inteiro entre 1 e 10080',
+      });
+    }
+    if (
+      notificationEmail &&
+      (notificationEmail.length > 254 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notificationEmail))
+    ) {
+      return res.status(400).json({ error: 'Campo "notificationEmail" deve ser um e-mail válido' });
     }
 
     const job = await jobStore.create({
