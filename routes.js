@@ -62,4 +62,68 @@ router.post('/ping/:id', async (req, res) => {
   }
 });
 
+// GET /api/jobs/:id/logs - histórico de eventos do job
+router.get('/jobs/:id/logs', async (req, res) => {
+  try {
+    const logs = await jobStore.listLogs(req.params.id, req.query.limit);
+    if (!logs) {
+      return res.status(404).json({ error: 'Job não encontrado' });
+    }
+    res.json(logs);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/jobs/:id/reactivate - reativa um job falho/aguardando
+router.post('/jobs/:id/reactivate', async (req, res) => {
+  try {
+    const result = await jobStore.reactivate(req.params.id);
+    if (!result) {
+      return res.status(404).json({ error: 'Job não encontrado' });
+    }
+    res.json({
+      ok: true,
+      reactivated: result.reactivated,
+      message: result.reactivated
+        ? 'Job reativado; nova janela de monitoramento iniciada'
+        : 'Job já estava ativo',
+      job: result.job,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// DELETE /api/jobs/:id/logs - apaga os logs do job (mantém o job)
+router.delete('/jobs/:id/logs', async (req, res) => {
+  try {
+    const result = await jobStore.clearLogs(req.params.id);
+    if (!result) {
+      return res.status(404).json({ error: 'Job não encontrado' });
+    }
+    res.json({
+      ok: true,
+      deleted: result.deleted,
+      message: 'Logs apagados',
+      job: result.job,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// DELETE /api/jobs/:id - apaga o job e todos os seus logs
+router.delete('/jobs/:id', async (req, res) => {
+  try {
+    const deleted = await jobStore.remove(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ error: 'Job não encontrado' });
+    }
+    res.json({ ok: true, message: 'Job e logs apagados' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

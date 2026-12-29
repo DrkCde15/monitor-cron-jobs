@@ -7,64 +7,189 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f7; color: #1d1d1f; padding: 24px; }
-    .container { max-width: 900px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .container { max-inline-size: 1100px; margin-inline: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-block-end: 24px; }
     h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
     .badge { font-size: 12px; padding: 4px 10px; border-radius: 12px; background: #e5e5ea; color: #666; font-weight: 500; }
     .badge.ok { background: #d4fcd4; color: #1b5e20; }
     .badge.failing { background: #ffcdd2; color: #b71c1c; }
     .badge.waiting { background: #fff3cd; color: #856404; }
-    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    th { text-align: left; padding: 16px; background: #fafafa; font-weight: 600; font-size: 14px; color: #333; border-bottom: 1px solid #e5e5e5; }
-    td { padding: 16px; font-size: 14px; border-bottom: 1px solid #f0f0f0; }
-    tr:hover { background: #fafafa; }
-    tr:last-child td { border-bottom: none; }
-    .status { display: flex; align-items: center; gap: 8px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      border-radius: 12px;
+      container-type: inline-size;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; }
+    caption { text-align: start; padding: 16px; font-weight: 600; background: #fff; }
+    th { text-align: start; padding: 16px; background: #fafafa; font-weight: 600; font-size: 14px; color: #333; border-bottom: 1px solid #e5e5e5; position: sticky; inset-block-start: 0; z-index: 1; }
+    td { padding: 16px; font-size: 14px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+    tbody tr:hover { background: #fafafa; }
+    tbody tr:last-child td { border-bottom: none; }
+    .status { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
     .dot.ok { background: #22c55e; }
     .dot.failing { background: #ef4444; }
     .dot.waiting { background: #f59e0b; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #666; word-break: break-all; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #666; overflow-wrap: anywhere; }
     .empty { text-align: center; padding: 40px; color: #666; }
-    .refresh-btn { background: #0071e3; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 500; cursor: pointer; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button { min-block-size: 44px; min-inline-size: 44px; font: inherit; }
+    :where(button):focus-visible { outline: 3px solid #ff0055; outline-offset: 2px; }
+    .refresh-btn, .action-btn { border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 500; cursor: pointer; }
+    .refresh-btn { background: #0071e3; color: #fff; }
     .refresh-btn:hover { background: #005bb5; }
-    .refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .updated { font-size: 12px; color: #666; margin-top: 8px; }
+    .refresh-btn:disabled, .action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .action-btn { background: #eef4ff; color: #0645ad; }
+    .action-btn:hover:not(:disabled) { background: #dbeafe; }
+    .action-btn.reactivate { background: #dcfce7; color: #166534; }
+    .action-btn.reactivate:hover:not(:disabled) { background: #bbf7d0; }
+    .action-btn.danger { background: #fee2e2; color: #991b1b; }
+    .action-btn.danger:hover:not(:disabled) { background: #fecaca; }
+    .updated { font-size: 12px; color: #666; margin-block-start: 8px; }
+    .feedback { min-block-size: 24px; margin-block-start: 12px; font-size: 14px; font-weight: 500; }
+    .feedback.error { color: #b91c1c; }
+    .feedback.success { color: #166534; }
+
+    dialog {
+      inline-size: min(720px, calc(100vw - 32px));
+      max-block-size: calc(100vh - 32px);
+      border: 0;
+      border-radius: 16px;
+      padding: 0;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+    dialog::backdrop { background: rgba(0,0,0,0.45); overflow: hidden; overscroll-behavior: contain; }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog[open] { display: flex; flex-direction: column; }
+    .dialog-body { padding: 24px; overflow: auto; }
+    .dialog-body h2 { font-size: 20px; margin-block-end: 12px; }
+    .dialog-body p { line-height: 1.5; margin-block-end: 16px; }
+    .dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 16px 24px; border-top: 1px solid #e5e5e5; background: #fafafa; }
+    .dialog-actions .danger { background: #dc2626; color: #fff; }
+    .log-list { list-style: none; display: grid; gap: 10px; }
+    .log-item { border: 1px solid #e5e5e5; border-radius: 10px; padding: 12px; background: #fff; }
+    .log-item strong { display: block; margin-block-end: 4px; }
+    .log-item time { color: #666; font-size: 12px; }
+    .visually-hidden {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      white-space: nowrap !important;
+    }
+
+    @container (width < 720px) {
+      table, thead, tbody, tr, th, td { display: block; --label-1: "Job"; --label-2: "Status"; --label-3: "Último ping"; --label-4: "Intervalo"; --label-5: "E-mail de notificação"; --label-6: "Ações"; }
+      thead { display: none; }
+      tbody tr { border-bottom: 12px solid #f5f5f7; padding-block: 8px; }
+      tbody td { border-bottom: 0; padding-block: 8px; }
+      td:nth-child(1)::before { content: var(--label-1) ": "; font-weight: 600; }
+      td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 600; }
+      td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 600; }
+      td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 600; }
+      td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 600; }
+      td:nth-child(6)::before { content: var(--label-6) ": "; font-weight: 600; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>Monitor de Cron Jobs</h1>
-      <div>
+      <div class="actions">
         <span id="badge" class="badge waiting">Carregando...</span>
-        <button class="refresh-btn" onclick="loadJobs()">Atualizar</button>
+        <button class="refresh-btn" id="refreshButton" type="button">Atualizar</button>
       </div>
     </header>
 
-    <table>
-      <thead>
-        <tr>
-          <th style="width: 26%">Job</th>
-          <th style="width: 14%">Status</th>
-          <th style="width: 22%">Último ping</th>
-          <th style="width: 16%">Intervalo</th>
-          <th style="width: 22%">E-mail de notificação</th>
-        </tr>
-      </thead>
-      <tbody id="tbody">
-        <tr><td colspan="5" class="empty">Carregando jobs…</td></tr>
-      </tbody>
-    </table>
+    <main>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="jobs-caption">
+        <table>
+          <caption id="jobs-caption">Jobs monitorados e suas ações</caption>
+          <thead>
+            <tr>
+              <th scope="col">Job</th>
+              <th scope="col">Status</th>
+              <th scope="col">Último ping</th>
+              <th scope="col">Intervalo</th>
+              <th scope="col">E-mail de notificação</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="6" class="empty">Carregando jobs…</td></tr>
+          </tbody>
+        </table>
+      </div>
 
-    <p class="updated" id="updated">Atualizado em —</p>
+      <p class="feedback" id="feedback" aria-live="polite" aria-atomic="true"></p>
+      <p class="updated" id="updated">Atualizado em —</p>
+    </main>
   </div>
+
+  <dialog id="logsDialog" aria-labelledby="logsTitle">
+    <div class="dialog-body">
+      <h2 id="logsTitle">Logs do job</h2>
+      <p id="logsJobName" class="mono"></p>
+      <p id="logsStatus" aria-live="polite">Carregando logs…</p>
+      <ul class="log-list" id="logsList"></ul>
+    </div>
+    <div class="dialog-actions">
+      <button class="action-btn danger" id="clearLogsButton" type="button">Apagar logs</button>
+      <button class="action-btn" id="closeLogsButton" type="button" autofocus>Fechar</button>
+    </div>
+  </dialog>
+
+  <dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteDescription">
+    <div class="dialog-body">
+      <h2 id="deleteTitle">Apagar este job?</h2>
+      <p id="deleteDescription">Esta ação apagará o job e todos os seus logs. Não é possível desfazer.</p>
+    </div>
+    <form method="dialog" class="dialog-actions">
+      <button class="action-btn" value="cancel" autofocus>Cancelar</button>
+      <button class="action-btn danger" id="confirmDeleteButton" value="delete">Apagar job</button>
+    </form>
+  </dialog>
+
+  <dialog id="clearLogsDialog" aria-labelledby="clearLogsTitle" aria-describedby="clearLogsDescription">
+    <div class="dialog-body">
+      <h2 id="clearLogsTitle">Apagar os logs?</h2>
+      <p id="clearLogsDescription">Os eventos atuais serão apagados. Um novo evento indicando a limpeza será registrado.</p>
+    </div>
+    <form method="dialog" class="dialog-actions">
+      <button class="action-btn" value="cancel" autofocus>Cancelar</button>
+      <button class="action-btn danger" id="confirmClearLogsButton" value="clear">Apagar logs</button>
+    </form>
+  </dialog>
 
   <script>
     const API = '/api/jobs';
     const tbody = document.getElementById('tbody');
     const badge = document.getElementById('badge');
     const updated = document.getElementById('updated');
+    const feedback = document.getElementById('feedback');
+    const refreshButton = document.getElementById('refreshButton');
+    const logsDialog = document.getElementById('logsDialog');
+    const logsTitle = document.getElementById('logsTitle');
+    const logsJobName = document.getElementById('logsJobName');
+    const logsStatus = document.getElementById('logsStatus');
+    const logsList = document.getElementById('logsList');
+    const clearLogsButton = document.getElementById('clearLogsButton');
+    const closeLogsButton = document.getElementById('closeLogsButton');
+    const deleteDialog = document.getElementById('deleteDialog');
+    const deleteDescription = document.getElementById('deleteDescription');
+    const confirmDeleteButton = document.getElementById('confirmDeleteButton');
+    const clearLogsDialog = document.getElementById('clearLogsDialog');
+    const clearLogsDescription = document.getElementById('clearLogsDescription');
+    const confirmClearLogsButton = document.getElementById('confirmClearLogsButton');
+
+    let currentJobs = [];
+    let selectedLogJob = null;
+    let jobToDelete = null;
+    let jobToClearLogs = null;
 
     function statusLabel(s) {
       switch (s) {
@@ -75,84 +200,336 @@
       }
     }
 
+    function eventLabel(event) {
+      const labels = {
+        created: 'Job criado',
+        ping: 'Ping registrado',
+        failing: 'Falha detectada',
+        reactivated: 'Job reativado',
+        logs_cleared: 'Logs apagados',
+        ok: 'Status OK',
+        waiting: 'Aguardando ping',
+      };
+      return labels[event] || event;
+    }
+
     function fmtDate(iso) {
       if (!iso) return 'Nunca';
       const d = new Date(iso);
       return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     }
 
-    async function loadJobs() {
-      const btn = document.querySelector('.refresh-btn');
-      btn.disabled = true;
-      btn.textContent = 'Atualizando…';
+    function setFeedback(message, type = '') {
+      feedback.textContent = message;
+      feedback.className = `feedback ${type}`.trim();
+    }
+
+    async function requestJson(url, options = {}) {
+      const response = await fetch(url, options);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || `Erro ${response.status} ao executar a ação.`);
+      }
+      return data;
+    }
+
+    function createActionButton(text, className, ariaLabel, onClick) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `action-btn ${className}`.trim();
+      button.textContent = text;
+      button.setAttribute('aria-label', ariaLabel);
+      button.addEventListener('click', onClick);
+      return button;
+    }
+
+    function renderJobs(jobs) {
+      currentJobs = jobs;
+      tbody.replaceChildren();
+
+      if (!jobs || jobs.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.className = 'empty';
+        td.textContent = 'Nenhum job cadastrado.';
+        tr.append(td);
+        tbody.append(tr);
+        badge.textContent = '0 jobs';
+        badge.className = 'badge waiting';
+        updated.textContent = 'Atualizado em ' + new Date().toLocaleTimeString('pt-BR');
+        return;
+      }
+
+      let hasFailing = false;
+      let hasWaiting = false;
+
+      jobs.forEach(job => {
+        const st = statusLabel(job.status);
+        if (job.status === 'failing') hasFailing = true;
+        if (job.status === 'waiting') hasWaiting = true;
+
+        const tr = document.createElement('tr');
+
+        const nameTd = document.createElement('td');
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'mono';
+        nameSpan.textContent = job.name;
+        nameTd.append(nameSpan);
+
+        const statusTd = document.createElement('td');
+        const statusDiv = document.createElement('div');
+        statusDiv.className = 'status';
+        const dot = document.createElement('span');
+        dot.className = `dot ${st.cls}`;
+        dot.setAttribute('aria-hidden', 'true');
+        const statusText = document.createElement('strong');
+        statusText.textContent = st.label;
+        statusDiv.append(dot, statusText);
+        statusTd.append(statusDiv);
+
+        const pingTd = document.createElement('td');
+        const pingSpan = document.createElement('span');
+        pingSpan.className = 'mono';
+        pingSpan.textContent = fmtDate(job.lastPing);
+        pingTd.append(pingSpan);
+
+        const intervalTd = document.createElement('td');
+        intervalTd.textContent = `${job.intervalMinutes} min`;
+
+        const emailTd = document.createElement('td');
+        const emailSpan = document.createElement('span');
+        emailSpan.className = 'mono';
+        emailSpan.textContent = job.notificationEmail || '—';
+        emailTd.append(emailSpan);
+
+        const actionsTd = document.createElement('td');
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'actions';
+
+        if (job.status !== 'ok') {
+          const reactivateButton = createActionButton(
+            'Reativar',
+            'reactivate',
+            `Reativar job ${job.name}`,
+            () => reactivateJob(job, reactivateButton)
+          );
+          actionsDiv.append(reactivateButton);
+        }
+
+        const logsButton = createActionButton(
+          'Logs',
+          '',
+          `Ver logs do job ${job.name}`,
+          () => openLogs(job, logsButton)
+        );
+        const deleteButton = createActionButton(
+          'Excluir',
+          'danger',
+          `Excluir job ${job.name}`,
+          () => askDeleteJob(job)
+        );
+        actionsDiv.append(logsButton, deleteButton);
+        actionsTd.append(actionsDiv);
+
+        tr.append(nameTd, statusTd, pingTd, intervalTd, emailTd, actionsTd);
+        tbody.append(tr);
+      });
+
+      if (hasFailing) {
+        badge.textContent = 'Alguns jobs falhando';
+        badge.className = 'badge failing';
+      } else if (hasWaiting) {
+        badge.textContent = 'Jobs aguardando primeiro ping';
+        badge.className = 'badge waiting';
+      } else {
+        badge.textContent = 'Todos OK';
+        badge.className = 'badge ok';
+      }
+
+      updated.textContent = 'Atualizado em ' + new Date().toLocaleTimeString('pt-BR');
+    }
+
+    async function loadJobs({ keepFeedback = true } = {}) {
+      refreshButton.disabled = true;
+      refreshButton.textContent = 'Atualizando…';
 
       try {
-        const res = await fetch(API);
-        const jobs = await res.json();
-
-        tbody.innerHTML = '';
-
-        if (!jobs || jobs.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5" class="empty">Nenhum job cadastrado.</td></tr>';
-          badge.textContent = '0 jobs';
-          badge.className = 'badge waiting';
-          updated.textContent = 'Atualizado em ' + new Date().toLocaleTimeString('pt-BR');
-          return;
-        }
-
-        let hasFailing = false;
-        let hasWaiting = false;
-
-        jobs.forEach(job => {
-          const st = statusLabel(job.status);
-          if (job.status === 'failing') hasFailing = true;
-          if (job.status === 'waiting') hasWaiting = true;
-
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td><span class="mono">${escapeHtml(job.name)}</span></td>
-            <td>
-              <div class="status">
-                <span class="dot ${st.cls}"></span>
-                <strong>${st.label}</strong>
-              </div>
-            </td>
-            <td><span class="mono">${fmtDate(job.lastPing)}</span></td>
-            <td>${job.intervalMinutes} min</td>
-            <td><span class="mono">${escapeHtml(job.notificationEmail || '—')}</span></td>
-          `;
-          tbody.appendChild(tr);
-        });
-
-        if (hasFailing) {
-          badge.textContent = 'Alguns jobs falhando';
-          badge.className = 'badge failing';
-        } else if (hasWaiting) {
-          badge.textContent = 'Jobs aguardando primeiro ping';
-          badge.className = 'badge waiting';
-        } else {
-          badge.textContent = 'Todos OK';
-          badge.className = 'badge ok';
-        }
-
-        updated.textContent = 'Atualizado em ' + new Date().toLocaleTimeString('pt-BR');
+        const jobs = await requestJson(API);
+        renderJobs(jobs);
+        if (!keepFeedback) setFeedback('');
       } catch (err) {
-        tbody.innerHTML = '<tr><td colspan="5" class="empty">Erro ao carregar jobs.</td></tr>';
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.className = 'empty';
+        td.textContent = 'Erro ao carregar jobs.';
+        tr.append(td);
+        tbody.replaceChildren(tr);
+        setFeedback(err.message, 'error');
         console.error(err);
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Atualizar';
+        refreshButton.disabled = false;
+        refreshButton.textContent = 'Atualizar';
       }
     }
 
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
+    async function reactivateJob(job, button) {
+      button.disabled = true;
+      button.textContent = 'Reativando…';
+      setFeedback('');
+
+      try {
+        const result = await requestJson(
+          `${API}/${encodeURIComponent(job.id)}/reactivate`,
+          { method: 'POST' }
+        );
+        setFeedback(result.message || 'Job reativado.', 'success');
+        await loadJobs();
+      } catch (err) {
+        setFeedback(err.message, 'error');
+        button.disabled = false;
+        button.textContent = 'Reativar';
+      }
     }
 
-    loadJobs();
-    setInterval(loadJobs, 30000);
+    function renderLogs(logs) {
+      logsList.replaceChildren();
+
+      if (!logs || logs.length === 0) {
+        logsStatus.textContent = 'Nenhum log registrado para este job.';
+        return;
+      }
+
+      logsStatus.textContent = `${logs.length} evento(s) encontrado(s).`;
+      logs.forEach(log => {
+        const item = document.createElement('li');
+        item.className = 'log-item';
+
+        const title = document.createElement('strong');
+        title.textContent = eventLabel(log.event);
+
+        const message = document.createElement('p');
+        message.textContent = log.message;
+
+        const time = document.createElement('time');
+        time.dateTime = log.createdAt;
+        time.textContent = fmtDate(log.createdAt);
+
+        item.append(title, message, time);
+        logsList.append(item);
+      });
+    }
+
+    async function loadLogs(job) {
+      selectedLogJob = job;
+      logsTitle.textContent = `Logs — ${job.name}`;
+      logsJobName.textContent = `Job ${job.id}`;
+      logsStatus.textContent = 'Carregando logs…';
+      logsList.replaceChildren();
+      clearLogsButton.disabled = true;
+
+      const logs = await requestJson(
+        `${API}/${encodeURIComponent(job.id)}/logs?limit=100`
+      );
+      renderLogs(logs);
+      clearLogsButton.disabled = false;
+    }
+
+    async function openLogs(job) {
+      try {
+        await loadLogs(job);
+        logsDialog.showModal();
+      } catch (err) {
+        setFeedback(err.message, 'error');
+      }
+    }
+
+    function askDeleteJob(job) {
+      jobToDelete = job;
+      deleteDescription.textContent =
+        `“${job.name}” e todos os seus logs serão apagados. Esta ação não pode ser desfeita.`;
+      deleteDialog.returnValue = '';
+      deleteDialog.showModal();
+    }
+
+    function askClearLogs() {
+      if (!selectedLogJob) return;
+
+      jobToClearLogs = selectedLogJob;
+      clearLogsDescription.textContent =
+        `Os logs atuais de “${selectedLogJob.name}” serão apagados. Um novo evento indicando a limpeza será registrado.`;
+      clearLogsDialog.returnValue = '';
+      clearLogsDialog.showModal();
+    }
+
+    async function deleteJob(job) {
+      await requestJson(`${API}/${encodeURIComponent(job.id)}`, { method: 'DELETE' });
+      setFeedback(`Job “${job.name}” excluído.`, 'success');
+    }
+
+    async function clearLogs(job) {
+      const result = await requestJson(
+        `${API}/${encodeURIComponent(job.id)}/logs`,
+        { method: 'DELETE' }
+      );
+      setFeedback(`Logs de “${job.name}” apagados (${result.deleted} evento(s) removido(s)).`, 'success');
+      await loadLogs(job);
+      return result;
+    }
+
+    refreshButton.addEventListener('click', () => loadJobs({ keepFeedback: false }));
+    closeLogsButton.addEventListener('click', () => logsDialog.close());
+    clearLogsButton.addEventListener('click', askClearLogs);
+
+    deleteDialog.addEventListener('close', async () => {
+      const confirmed = deleteDialog.returnValue === 'delete';
+      const job = jobToDelete;
+      deleteDialog.returnValue = '';
+      jobToDelete = null;
+
+      if (!confirmed || !job) return;
+
+      confirmDeleteButton.disabled = true;
+      confirmDeleteButton.textContent = 'Apagando…';
+      try {
+        await deleteJob(job);
+        await loadJobs();
+      } catch (err) {
+        setFeedback(err.message, 'error');
+      } finally {
+        confirmDeleteButton.disabled = false;
+        confirmDeleteButton.textContent = 'Apagar job';
+      }
+    });
+
+    clearLogsDialog.addEventListener('close', async () => {
+      const confirmed = clearLogsDialog.returnValue === 'clear';
+      const job = jobToClearLogs;
+      clearLogsDialog.returnValue = '';
+      jobToClearLogs = null;
+
+      if (!confirmed || !job) return;
+
+      confirmClearLogsButton.disabled = true;
+      confirmClearLogsButton.textContent = 'Apagando…';
+      try {
+        await clearLogs(job);
+        await loadJobs();
+      } catch (err) {
+        setFeedback(err.message, 'error');
+      } finally {
+        confirmClearLogsButton.disabled = false;
+        confirmClearLogsButton.textContent = 'Apagar logs';
+      }
+    });
+
+    loadJobs({ keepFeedback: false });
+    setInterval(() => {
+      if (!logsDialog.open && !deleteDialog.open && !clearLogsDialog.open) {
+        loadJobs();
+      }
+    }, 30000);
   </script>
 </body>
 </html>

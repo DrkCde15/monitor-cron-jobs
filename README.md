@@ -51,6 +51,10 @@ O servidor sobe na porta `3000` (ou `PORT` definida por variável de ambiente).
 | `GET` | `/api/jobs` | Lista todos os jobs cadastrados |
 | `GET` | `/api/jobs/:id` | Detalhes de um job específico |
 | `POST` | `/api/jobs` | Cria um novo job |
+| `POST` | `/api/jobs/:id/reactivate` | Reativa um job e inicia uma nova janela de monitoramento |
+| `GET` | `/api/jobs/:id/logs` | Lista os logs/eventos do job |
+| `DELETE` | `/api/jobs/:id/logs` | Apaga os logs do job (mantém o job) |
+| `DELETE` | `/api/jobs/:id` | Apaga o job e todos os seus logs |
 | `POST` | `/api/ping/:id` | Registra ping de um job (chamado pelo cron) |
 
 ### Criar um job
@@ -67,6 +71,24 @@ O próprio job (via cron ou sistema externo) deve chamar:
 
 ```bash
 curl -X POST http://localhost:3000/api/ping/:id
+```
+
+### Dashboard
+
+Na raiz (`http://localhost:3000`) é possível **reativar** um job falho/aguardando, **ver os logs** de criação, ping, falha e reativação, **apagar os logs** de um job ou **excluir** o job (com confirmação de exclusão).
+
+```bash
+# Reativar um job manualmente
+curl -X POST http://localhost:3000/api/jobs/:id/reactivate
+
+# Ver os logs
+curl http://localhost:3000/api/jobs/:id/logs
+
+# Apagar apenas os logs (mantém o job)
+curl -X DELETE http://localhost:3000/api/jobs/:id/logs
+
+# Apagar o job e todos os seus logs
+curl -X DELETE http://localhost:3000/api/jobs/:id
 ```
 
 ### Docker
@@ -91,6 +113,7 @@ docker run -p 3000:3000 -e PORT=3000 monitor-cron-jobs
 - [ ] Notificações por e-mail (Nodemailer + SendGrid/Mailgun)
 - [ ] Notificações por webhook (POST para URL do cliente)
 - [x] Dashboard HTML simples para visualização de status (acessível em `/`)
+- [x] Ações no dashboard: reativar job, ver logs, apagar logs e excluir job
 - [ ] Autenticação básica / API keys
 - [ ] Plano de preços: Free (1 job) / Starter (US$5/mês) / Pro (ilimitado)
 

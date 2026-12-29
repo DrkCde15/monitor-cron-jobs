@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const jobStore = require('./job-store');
 const routes = require('./routes');
 const { start: startScheduler } = require('./scheduler');
 
@@ -18,9 +19,16 @@ app.get('/healthz', (req, res) => {
   res.json({ status: 'ok', service: 'monitor-cron-jobs' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Monitor de cron jobs rodando em: http://localhost:${PORT}`);
-  startScheduler();
-});
+jobStore.ready
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Monitor de cron jobs rodando em: http://localhost:${PORT}`);
+      startScheduler();
+    });
+  })
+  .catch((err) => {
+    console.error('Erro ao inicializar o monitor:', err);
+    process.exit(1);
+  });
 
 module.exports = app;
