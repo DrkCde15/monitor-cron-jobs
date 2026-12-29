@@ -26,7 +26,12 @@ API REST simples para registrar jobs cron, receber pings e alertar quando um job
 ├── notifications.js  # Entrega de alertas por SMTP e webhook
 ├── job-store.js      # Persistência em SQLite (arquivo `jobs.db`)
 ├── scheduler.js      # Verificação periódica de jobs sem ping
-├── dashboard.html    # Dashboard para visualizar e gerenciar jobs
+├── public/
+│   ├── dashboard.html # Dashboard para visualizar e gerenciar jobs
+│   ├── cadastro.html  # Cadastro de conta
+│   ├── login.html     # Login
+│   ├── auth.css       # Estilos das páginas de acesso
+│   └── auth.js        # Fluxo de cadastro e login
 ├── Dockerfile        # Imagem Docker (Node 18 Alpine + build tools)
 ├── package.json      # Dependências e scripts
 └── README.md         # Este arquivo
@@ -113,7 +118,7 @@ curl -X POST http://localhost:3000/api/ping/UUID_DO_JOB
 
 ### Dashboard
 
-Na raiz (`http://localhost:3000`) é possível **criar um novo cron job** pelo botão **Novo cron job** (nome, descrição opcional, intervalo com unidade minutos/horas/dias/semanas, tolerância opcional, e-mail e webhook opcionais), além de **reativar** um job falho/aguardando, **ver os logs** de criação, ping, falha e notificações, **apagar os logs** de um job ou **excluir** o job (com confirmação de exclusão). A tela inclui busca por nome/ID e filtro por status. Ao criar, o dashboard mostra o comando de ping.
+As páginas de acesso estão disponíveis em `/cadastro.html` e `/login.html`. A raiz (`http://localhost:3000`) e `/dashboard.html` abrem o dashboard; usuários sem sessão são encaminhados para o login. Após entrar, é possível **criar um novo cron job** pelo botão **Novo cron job** (nome, descrição opcional, intervalo com unidade minutos/horas/dias/semanas, tolerância opcional, e-mail e webhook opcionais), além de **reativar** um job falho/aguardando, **ver os logs** de criação, ping, falha e notificações, **apagar os logs** de um job ou **excluir** o job (com confirmação de exclusão). A tela inclui busca por nome/ID e filtro por status. Ao criar, o dashboard mostra o comando de ping.
 
 ```bash
 # Defina estes valores após autenticar pela API de gerenciamento

@@ -548,31 +548,6 @@
     </form>
   </dialog>
 
-  <dialog id="authDialog" aria-labelledby="authTitle" aria-describedby="authIntro">
-    <form id="authForm" novalidate>
-      <div class="dialog-body">
-        <h2 id="authTitle">Criar sua conta</h2>
-        <p id="authIntro">Crie uma conta para monitorar seus cron jobs.</p>
-        <div class="job-form">
-          <div class="field">
-            <label for="authEmail">E-mail</label>
-            <input id="authEmail" type="email" autocomplete="email" maxlength="254" required>
-          </div>
-          <div class="field">
-            <label for="authPassword">Senha</label>
-            <input id="authPassword" type="password" autocomplete="new-password" minlength="12" maxlength="256" required>
-            <p class="hint" id="authPasswordHint">Use pelo menos 12 caracteres.</p>
-          </div>
-          <p class="form-error" id="authMessage" aria-live="assertive" hidden></p>
-        </div>
-      </div>
-      <div class="dialog-actions">
-        <button class="action-btn" id="authModeButton" type="button">Já tem conta? Entrar</button>
-        <button class="create-btn refresh-btn" id="submitAuthButton" type="submit">Criar conta</button>
-      </div>
-    </form>
-  </dialog>
-
   <script>
     const API = '/api/jobs';
     const jobsGrid = document.getElementById('jobsGrid');
@@ -592,16 +567,6 @@
     const accountControls = document.getElementById('accountControls');
     const accountEmail = document.getElementById('accountEmail');
     const logoutButton = document.getElementById('logoutButton');
-    const authDialog = document.getElementById('authDialog');
-    const authForm = document.getElementById('authForm');
-    const authTitle = document.getElementById('authTitle');
-    const authIntro = document.getElementById('authIntro');
-    const authEmail = document.getElementById('authEmail');
-    const authPassword = document.getElementById('authPassword');
-    const authPasswordHint = document.getElementById('authPasswordHint');
-    const authMessage = document.getElementById('authMessage');
-    const authModeButton = document.getElementById('authModeButton');
-    const submitAuthButton = document.getElementById('submitAuthButton');
     const createJobDialog = document.getElementById('createJobDialog');
     const createJobForm = document.getElementById('createJobForm');
     const jobNameInput = document.getElementById('jobName');
@@ -647,7 +612,6 @@
     let selectedLogJob = null;
     let jobToDelete = null;
     let jobToClearLogs = null;
-    let authMode = 'register';
     let currentUser = null;
     let csrfToken = '';
 
@@ -882,7 +846,7 @@
             }
           }
           renderAccount();
-          showAuthDialog('login');
+          window.location.assign('/login.html');
         }
         throw error;
       }
@@ -1290,53 +1254,11 @@
 
     closeLogsButton.addEventListener('click', () => logsDialog.close());
     clearLogsButton.addEventListener('click', askClearLogs);
-    authModeButton.addEventListener('click', () => {
-      setAuthMode(authMode === 'register' ? 'login' : 'register');
-    });
-    authForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      authMessage.hidden = true;
-      authMessage.textContent = '';
-      if (!authForm.reportValidity()) return;
-
-      submitAuthButton.disabled = true;
-      submitAuthButton.textContent = authMode === 'register' ? 'Criando conta…' : 'Entrando…';
-      try {
-        const response = await fetch(`/api/auth/${authMode}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: authEmail.value.trim(),
-            password: authPassword.value,
-          }),
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || `Erro ${response.status} ao acessar a conta.`);
-
-        currentUser = result.user;
-        csrfToken = result.csrfToken;
-        authDialog.close();
-        authForm.reset();
-        renderAccount();
-        await loadJobs({ keepFeedback: false });
-      } catch (error) {
-        authMessage.textContent = error.message;
-        authMessage.hidden = false;
-      } finally {
-        submitAuthButton.disabled = false;
-        submitAuthButton.textContent = authMode === 'register' ? 'Criar conta' : 'Entrar';
-      }
-    });
     logoutButton.addEventListener('click', async () => {
       logoutButton.disabled = true;
       try {
         await requestJson('/api/auth/logout', { method: 'POST' });
-        currentUser = null;
-        csrfToken = '';
-        currentJobs = [];
-        renderAccount();
-        renderJobs([]);
-        showAuthDialog('login');
+        window.location.assign('/login.html');
       } catch (error) {
         setFeedback(error.message, 'error');
       } finally {
@@ -1388,28 +1310,6 @@
       }
     });
 
-    function setAuthMode(mode) {
-      authMode = mode;
-      const isRegister = mode === 'register';
-      authTitle.textContent = isRegister ? 'Criar sua conta' : 'Entrar na sua conta';
-      authIntro.textContent = isRegister
-        ? 'Crie uma conta para monitorar seus cron jobs.'
-        : 'Entre para acessar os cron jobs da sua conta.';
-      authPassword.autocomplete = isRegister ? 'new-password' : 'current-password';
-      authPasswordHint.hidden = !isRegister;
-      authPassword.minLength = isRegister ? 12 : 1;
-      authModeButton.textContent = isRegister ? 'Já tem conta? Entrar' : 'Criar uma conta';
-      submitAuthButton.textContent = isRegister ? 'Criar conta' : 'Entrar';
-      authMessage.hidden = true;
-      authMessage.textContent = '';
-    }
-
-    function showAuthDialog(mode) {
-      setAuthMode(mode);
-      if (!authDialog.open) authDialog.showModal();
-      authEmail.focus();
-    }
-
     function renderAccount() {
       accountControls.hidden = !currentUser;
       accountEmail.textContent = currentUser?.email || '';
@@ -1432,8 +1332,7 @@
           renderAccount();
           await loadJobs({ keepFeedback: false });
         } else {
-          renderAccount();
-          showAuthDialog('register');
+          window.location.replace('/login.html');
         }
       } catch (err) {
         setFeedback(err.message, 'error');
@@ -1444,7 +1343,6 @@
     setInterval(() => {
       if (
         currentUser &&
-        !authDialog.open &&
         !createJobDialog.open &&
         !createdJobDialog.open &&
         !logsDialog.open &&

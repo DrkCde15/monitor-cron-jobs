@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10513f">
+  <meta name="description" content="Crie uma conta para monitorar seus cron jobs.">
+  <title>Criar conta — Monitor de Cron Jobs</title>
+  <link rel="stylesheet" href="/auth.css">
+</head>
+<body data-auth-mode="register">
+  <main class="auth-shell">
+    <aside class="brand-panel">
+      <a class="brand" href="/" aria-label="Monitor de Cron Jobs — início">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>MONITOR DE CRON JOBS</span>
+      </a>
+      <div class="brand-copy">
+        <h1>Saiba quando uma tarefa parar.</h1>
+        <p>Monitore seus cron jobs e receba alertas quando eles deixarem de enviar ping.</p>
+      </div>
+      <p class="brand-note">Seu primeiro passo para acompanhar tarefas agendadas.</p>
+    </aside>
+
+    <section class="auth-panel" aria-labelledby="pageTitle">
+      <h2 id="pageTitle">Crie sua conta</h2>
+      <p class="auth-intro">Use seu e-mail para começar a monitorar seus jobs.</p>
+      <form class="auth-form" id="authForm">
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        </div>
+        <div class="field">
+          <label for="password">Senha</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" aria-describedby="passwordHint" required>
+          <p class="hint" id="passwordHint">Use pelo menos 12 caracteres.</p>
+        </div>
+        <p class="form-error" id="authError" role="alert" hidden></p>
+        <button class="submit-button" id="submitButton" type="submit">Criar conta</button>
+      </form>
+      <p class="auth-switch">Já tem uma conta? <a href="/login.html">Entrar</a></p>
+    </section>
+  </main>
+  <script src="/auth.js" defer></script>
+</body>
+</html>

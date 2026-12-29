@@ -11,14 +11,16 @@ const { requireAuth, requireCsrf } = require('./auth');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const publicDirectory = path.join(__dirname, 'public');
 
 app.use(express.json({ limit: '16kb' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/ping', pingRoutes);
 app.use('/api', requireAuth, requireCsrf, routes);
+app.use(express.static(publicDirectory));
 
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'dashboard.html'));
+  res.sendFile(path.join(publicDirectory, 'dashboard.html'));
 });
 
 app.get('/healthz', (req, res) => {
