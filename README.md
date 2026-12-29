@@ -21,6 +21,7 @@ API REST simples para registrar jobs cron, receber pings e alertar quando um job
 ├── index.js          # Entry point do servidor Express
 ├── routes.js         # Rotas da API (jobs e ping)
 ├── job-store.js      # Persistência em SQLite (arquivo `jobs.db`)
+├── scheduler.js      # Verificação periódica de jobs sem ping
 ├── Dockerfile        # Imagem Docker (Node 18 Alpine + build tools)
 ├── package.json      # Dependências e scripts
 └── README.md         # Este arquivo
@@ -85,7 +86,7 @@ docker run -p 3000:3000 -e PORT=3000 monitor-cron-jobs
 ### Próximos passos (roadmap)
 
 - [x] Persistência em banco (SQLite / PostgreSQL / Firestore) — SQLite implementado
-- [ ] Scheduler interno para detecção automática de jobs faltando
+- [x] Scheduler interno para detecção automática de jobs faltando (marca como `failing` após `interval_minutes` sem ping)
 - [ ] Notificações por e-mail (Nodemailer + SendGrid/Mailgun)
 - [ ] Notificações por webhook (POST para URL do cliente)
 - [ ] Dashboard HTML simples para visualização de status

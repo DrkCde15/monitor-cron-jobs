@@ -88,6 +88,11 @@ async function create(data) {
   return job;
 }
 
+async function updateStatus(id, status) {
+  await run(`UPDATE jobs SET status = ? WHERE id = ?`, [status, id]);
+  return { id, status };
+}
+
 async function ping(id) {
   const job = await getJob(id);
   if (!job) return null;
@@ -103,4 +108,4 @@ async function ping(id) {
 // Fecha o banco ao encerrar o processo
 process.on('exit', () => db.close());
 
-module.exports = { list, get: getJob, create, ping };
+module.exports = { list, get: getJob, create, ping, updateStatus };

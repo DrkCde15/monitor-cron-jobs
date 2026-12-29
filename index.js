@@ -1,5 +1,6 @@
 const express = require('express');
 const routes = require('./routes');
+const { start: startScheduler } = require('./scheduler');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -13,6 +14,7 @@ app.get('/healthz', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Monitor de cron jobs rodando em: http://localhost:${PORT}`);
+  startScheduler();
 });
 
 module.exports = app;
